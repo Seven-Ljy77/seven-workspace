@@ -1,0 +1,10 @@
+fastapi[standard]
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+pyjwt
+pwdlib[argon2]
+python-dotenv 
+pydantic
+alembic
+pytest
