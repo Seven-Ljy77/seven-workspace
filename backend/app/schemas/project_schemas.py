@@ -1,22 +1,16 @@
 from datetime import datetime
 from pydantic import BaseModel , ConfigDict
 
-class TechTagItem(BaseModel) :
-    model_config = ConfigDict(from_attributes=True)
-
-    id : int
-    name : str
-
-class ProjectItem(BaseModel) :
+class GetPublicProjectsResponseItem(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
 
     id : int
     title : str
     summary : str
     is_completed : bool
-    project_techtags : list[TechTagItem]
+    project_techtags : list[str]
 
-class DetailedProjectItem(BaseModel) :
+class GetDetailedProjectResponse(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
 
     id : int
@@ -29,9 +23,9 @@ class DetailedProjectItem(BaseModel) :
     progress_note : str | None
     created_at : datetime
     updated_at : datetime
-    project_techtags : list[TechTagItem]
+    project_techtags : list[str]
 
-class ProjectCreate(BaseModel) :
+class CreateProjectRequest(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
 
     title : str

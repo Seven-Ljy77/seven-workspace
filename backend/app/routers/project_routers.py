@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.auth_models import User
 from app.models.project_models import Project , TechTag , Project_TechTag
-from app.schemas.project_schemas import ProjectItem , DetailedProjectItem , TechTagItem , ProjectCreate
+from app.schemas.project_schemas import GetPublicProjectsResponseItem , GetDetailedProjectResponse , CreateProjectRequest
 from app.dependencies.auth_dependencies import require_admin
 
 router = APIRouter(
@@ -15,7 +15,7 @@ router = APIRouter(
 
 @router.get(
     "/public",
-    response_model=list[ProjectItem]
+    response_model=list[GetPublicProjectsResponseItem]
 )
 def get_public_projects(
     db : Session = Depends(get_db)
@@ -29,7 +29,7 @@ def get_public_projects(
     for project in projects :
         techtags = _get_project_techtags(project)
 
-        projectitem = ProjectItem (
+        projectitem = GetPublicProjectsResponseItem (
             id = project.id,
             title = project.title,
             summary = project.summary,
@@ -42,7 +42,7 @@ def get_public_projects(
 
 @router.get(
     "/public/{project_id}",
-    response_model=DetailedProjectItem
+    response_model=GetDetailedProjectResponse
 )
 def get_detailed_project(
     project_id : int,
@@ -59,7 +59,7 @@ def get_detailed_project(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Found")
 
     techtags = _get_project_techtags(project)
-    detailedprojectitem = DetailedProjectItem (
+    detailedprojectitem = GetDetailedProjectResponse (
         id = project.id,
         title = project.title,
         summary = project.summary,
@@ -77,23 +77,19 @@ def get_detailed_project(
 
 @router.get(
     "/techtag",
-    response_model=list[TechTagItem]
+    response_model=list[str]
 )
 def get_techtags(
     db : Session = Depends(get_db)
 ) :
-    techtags = db.execute(
-        select(TechTag)
-    ).scalars().all()
-
-    return techtags
+    return db.execute(select(TechTag.name)).scalars().all()
 
 @router.post(
     "",
     status_code=status.HTTP_204_NO_CONTENT
 )
 def create_project(
-    data : ProjectCreate,
+    data : CreateProjectRequest,
     _ : User = Depends(require_admin),
     db : Session = Depends(get_db)
 ) :
@@ -154,17 +150,8 @@ def create_project(
 
 
 
-
-
-
-
-
-
-def _get_project_techtags(project: Project) -> list[TechTagItem]:
+def _get_project_techtags(project: Project) -> list[str]:
     techtags = []
     for association in project.project_techtags:
-        techtags.append(TechTagItem(
-            id = association.techtag.id,
-            name = association.techtag.name,
-        ))
+        techtags.append(association.techtag.name)
     return techtags
