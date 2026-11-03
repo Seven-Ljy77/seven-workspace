@@ -11,7 +11,7 @@ class LoginResponse(BaseModel) :
 
     access_token : str
     refresh_token : str
-    token_type : str = "Bearer"
+    token_type : str = "bearer"
 
 class RefreshRequest(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
@@ -22,7 +22,7 @@ class RefreshResponse(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
 
     access_token : str
-    token_type : str = "Bearer"
+    token_type : str = "bearer"
 
 class LogoutRequest(BaseModel) :
     refresh_token : str
