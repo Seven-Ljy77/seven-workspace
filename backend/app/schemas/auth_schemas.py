@@ -1,4 +1,5 @@
 from pydantic import BaseModel , ConfigDict , Field
+from datetime import datetime
 
 class LoginRequest(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -34,3 +35,11 @@ class RegisterRequest(BaseModel) :
 
     username: str = Field(min_length=1, max_length=63)
     password: str = Field(min_length=1)
+
+class GetMeResponse(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    id : int
+    username : str
+    is_admin : bool
+    created_at : datetime

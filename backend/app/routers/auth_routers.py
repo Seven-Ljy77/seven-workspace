@@ -5,8 +5,23 @@ from datetime import datetime , timezone
 
 from app.models.auth_models import User , RefreshToken
 from app.database import get_db
-from app.security import check_password_hash , hash_password , create_accesstoken , create_refreshtoken , hash_refreshtoken , get_refreshtoken_expire_at
-from app.schemas.auth_schemas import LoginRequest , LoginResponse , RefreshRequest , RefreshResponse , LogoutRequest , RegisterRequest
+from app.security import (
+    check_password_hash , 
+    hash_password , 
+    create_accesstoken , 
+    create_refreshtoken , 
+    hash_refreshtoken , 
+    get_refreshtoken_expire_at
+)
+from app.schemas.auth_schemas import (
+    LoginRequest , 
+    LoginResponse , 
+    RefreshRequest , 
+    RefreshResponse , 
+    LogoutRequest , 
+    RegisterRequest , 
+    GetMeResponse
+)
 from app.dependencies.auth_dependencies import get_current_user
 
 router = APIRouter(
@@ -153,3 +168,12 @@ def register(
     db.commit()
 
     return
+
+@router.get(
+    "/me",
+    response_model=GetMeResponse
+)
+def get_me(
+    user : User = Depends(get_current_user)
+) :
+    return user
