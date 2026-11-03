@@ -1,0 +1,22 @@
+{
+    "techtags": [
+        { "name": "HTML" },
+        { "name": "CSS" },
+        { "name": "JavaScript" },
+        { "name": "TypeScript" },
+        { "name": "Vue 3" },
+        { "name": "Vite" },
+        { "name": "Vue Router" },
+        { "name": "Pinia" },
+        { "name": "Python" },
+        { "name": "FastAPI" },
+        { "name": "SQLAlchemy" },
+        { "name": "Alembic" },
+        { "name": "PostgreSQL" },
+        { "name": "pytest" },
+        { "name": "Docker" },
+        { "name": "Docker Compose" },
+        { "name": "Caddy" },
+        { "name": "JWT" }
+    ]
+}
