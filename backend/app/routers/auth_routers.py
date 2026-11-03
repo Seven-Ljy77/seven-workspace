@@ -6,7 +6,8 @@ from datetime import datetime , timezone
 from app.models.auth_models import User , RefreshToken
 from app.database import get_db
 from app.security import check_password_hash , create_accesstoken , create_refreshtoken , hash_refreshtoken , get_refreshtoken_expire_at
-from app.schemas.auth_schemas import LoginRequest , LoginResponse , RefreshRequest , RefreshResponse
+from app.schemas.auth_schemas import LoginRequest , LoginResponse , RefreshRequest , RefreshResponse , LogoutRequest
+from app.dependencies.auth_dependencies import get_current_user
 
 router = APIRouter(
     prefix="/api/auth",
@@ -86,3 +87,44 @@ def refresh(
     )
 
     return payload
+
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def logout(
+    data : LogoutRequest , 
+    current_user : User = Depends(get_current_user),
+    db : Session = Depends(get_db)
+) :
+    httpexception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Refresh Token 无效",
+        headers={
+            "WWW-Authenticate" : "Bearer"
+        }
+    )
+    
+    hashed_refreshtoken = hash_refreshtoken(data.refresh_token)
+
+    refreshtoken = db.execute(
+        select(RefreshToken).where(RefreshToken.hashed_refreshtoken == hashed_refreshtoken)
+    ).scalar_one_or_none()
+
+    if refreshtoken is None or not refreshtoken.is_active or refreshtoken.expire_at <= datetime.now(timezone.utc) :
+        raise httpexception
+
+    user = db.execute(
+        select(User).where(User.id == refreshtoken.user_id)
+    ).scalar_one_or_none()
+
+    if user is None :
+        raise httpexception
+
+    if not user == current_user :
+        raise httpexception
+
+    refreshtoken.is_active = False
+    db.commit()
+
+    return

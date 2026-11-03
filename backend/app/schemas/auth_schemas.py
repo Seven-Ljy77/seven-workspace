@@ -23,3 +23,6 @@ class RefreshResponse(BaseModel) :
 
     access_token : str
     token_type : str = "Bearer"
+
+class LogoutRequest(BaseModel) :
+    refresh_token : str
