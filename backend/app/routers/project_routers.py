@@ -1,4 +1,4 @@
-from fastapi import APIRouter , Depends
+from fastapi import APIRouter , Depends , HTTPException , status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,15 +22,10 @@ def get_public_projects(
         select(Project).where(Project.is_public == True)
     ).scalars()
 
-    ret = []
+    projectitems = []
 
     for project in projects :
-        techtags = []
-        for project_techtag in project.project_techtags :
-            techtags.append(TechTagItem(
-                id=project_techtag.techtag.id,
-                name=project_techtag.techtag.name,
-            ))
+        techtags = _get_project_techtags(project)
 
         projectitem = ProjectItem (
             id = project.id,
@@ -39,6 +34,50 @@ def get_public_projects(
             is_completed = project.is_completed,
             project_techtags = techtags
         )
-        ret.append(projectitem)
+        projectitems.append(projectitem)
 
-    return ret
+    return projectitems
+
+@router.get(
+    "/public/{project_id}",
+    response_model=DetailedProjectItem
+)
+def get_detailed_project(
+    project_id : int,
+    db : Session = Depends(get_db)
+) :
+    project = db.execute(
+        select(Project).where(
+            Project.id == project_id ,
+            Project.is_public == True
+        )
+    ).scalar_one_or_none()
+
+    if project is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Found")
+
+    techtags = _get_project_techtags(project)
+    detailedprojectitem = DetailedProjectItem (
+        id = project.id,
+        title = project.title,
+        summary = project.summary,
+        description = project.description,
+        source_url = project.source_url,
+        demo_url = project.demo_url,
+        is_completed = project.is_completed,
+        progress_note = project.progress_note,
+        created_at = project.created_at,
+        updated_at = project.updated_at,
+        project_techtags = techtags
+    )
+
+    return detailedprojectitem
+
+def _get_project_techtags(project: Project) -> list[TechTagItem]:
+    techtags = []
+    for association in project.project_techtags:
+        techtags.append(TechTagItem(
+            id = association.techtag.id,
+            name = association.techtag.name,
+        ))
+    return techtags
