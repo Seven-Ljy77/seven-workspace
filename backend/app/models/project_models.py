@@ -50,7 +50,7 @@ class TechTag(Base) :
     name : Mapped[str] = mapped_column(String(127) , nullable=False , unique=True)
 
     project_techtags : Mapped[list["Project_TechTag"]] = relationship(
-        back_populates="tag",
+        back_populates="techtag",
         cascade="all, delete-orphan",
         passive_deletes=True
     )
@@ -70,4 +70,4 @@ class Project_TechTag(Base) :
     techtag_id : Mapped[int] = mapped_column(Integer , ForeignKey("techtags.id" , ondelete="CASCADE"))
 
     project : Mapped[Project] = relationship(back_populates="project_techtags")
-    tag : Mapped[TechTag] = relationship(back_populates="project_techtags")
+    techtag : Mapped[TechTag] = relationship(back_populates="project_techtags")
