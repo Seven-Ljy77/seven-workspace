@@ -1,9 +1,8 @@
+from datetime import datetime , timezone
 from sqlalchemy import String , DateTime , Boolean
 from sqlalchemy.orm import Mapped , mapped_column , relationship
 
 from app.database import Base
-
-from datetime import datetime , timezone
 
 class User(Base) :
     __tablename__ = "users"
