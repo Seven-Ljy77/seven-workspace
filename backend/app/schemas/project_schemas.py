@@ -30,3 +30,16 @@ class DetailedProjectItem(BaseModel) :
     created_at : datetime
     updated_at : datetime
     project_techtags : list[TechTagItem]
+
+class ProjectCreate(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    title : str
+    summary : str
+    description : str | None = None
+    source_url : str | None = None
+    demo_url : str | None = None
+    is_completed : bool
+    is_public : bool
+    progress_note : str | None = None
+    techtags : list[str]

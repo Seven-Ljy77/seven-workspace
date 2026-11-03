@@ -3,8 +3,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.project_models import Project , TechTag
-from app.schemas.project_schemas import ProjectItem , DetailedProjectItem , TechTagItem
+from app.models.auth_models import User
+from app.models.project_models import Project , TechTag , Project_TechTag
+from app.schemas.project_schemas import ProjectItem , DetailedProjectItem , TechTagItem , ProjectCreate
+from app.dependencies.auth_dependencies import require_admin
 
 router = APIRouter(
     prefix="/api/project",
@@ -20,7 +22,7 @@ def get_public_projects(
 ) :
     projects = db.execute(
         select(Project).where(Project.is_public == True)
-    ).scalars().all
+    ).scalars().all()
 
     projectitems = []
 
@@ -85,6 +87,77 @@ def get_techtags(
     ).scalars().all()
 
     return techtags
+
+@router.post(
+    "",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def create_project(
+    data : ProjectCreate,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    project = db.execute(
+        select(Project).where(Project.title == data.title)
+    ).scalar_one_or_none()
+
+    if project is not None :
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT , detail="Title Existed")
+    
+    project = Project(
+        title = data.title,
+        summary = data.summary,
+        description = data.description,
+        source_url = data.source_url,
+        demo_url = data.demo_url,
+        is_completed = data.is_completed,
+        progress_note = data.progress_note,
+        is_public = data.is_public
+    )
+
+    db.add(project)
+    db.flush()
+
+    taglist = []
+    for tag in data.techtags :
+        techtag = db.execute(
+            select(TechTag).where(TechTag.name == tag)
+        ).scalar_one_or_none()
+
+        if techtag is None :
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Tag Not Found")
+
+        # 检测重复
+        if tag not in taglist :
+            taglist.append(tag)
+        else :
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT , detail="Tag Repetition")
+
+    for tag in data.techtags :
+        techtag = db.execute(
+            select(TechTag).where(TechTag.name == tag)
+        ).scalar_one_or_none()
+
+        project_techtag = Project_TechTag(
+            project_id = project.id,
+            techtag_id = techtag.id
+        )
+
+        db.add(project_techtag)
+        
+    db.commit()
+    
+    return
+
+
+
+
+
+
+
+
+
+
 
 
 def _get_project_techtags(project: Project) -> list[TechTagItem]:
