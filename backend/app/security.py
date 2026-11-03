@@ -11,8 +11,6 @@ JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ["ACCESS_TOKEN_EXPIRE_MINUTES"])
 ALGORITHM = os.environ["ALGORITHM"]
 
-password_hash = PasswordHash.recommended()
-
 def hash_password(password : str) -> str :
     return PasswordHash.recommended().hash(password)
 
