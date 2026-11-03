@@ -25,6 +25,14 @@ def client(test_engine) :
 
     app.dependency_overrides[get_db] = get_test_db
 
+    # 初始插入一条管理员数据  admin - 123
+    with test_engine.begin() as connection :
+        connection.execute(
+            text(
+                "INSERT INTO users (username , hashed_password , is_admin , created_at) VALUES ('admin' , '$argon2id$v=19$m=65536,t=3,p=4$ZzRDDAeDLuXmrFUPdTEasA$bAOGkdDWNQ9pwAu/KgeuU1XjFqYZGgf+VlMAYo+3M30' , TRUE , NOW())"
+            )
+        )
+
     try :
         with TestClient(app) as c :
             yield c
