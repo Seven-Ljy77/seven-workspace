@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.project_models import Project
-from app.schemas.project_schemas import ProjectItem , TechTagItem
+from app.schemas.project_schemas import ProjectItem , DetailedProjectItem , TechTagItem
 
 router = APIRouter(
     prefix="/api/project",
@@ -36,13 +36,7 @@ def get_public_projects(
             id = project.id,
             title = project.title,
             summary = project.summary,
-            description = project.description,
-            source_url = project.source_url,
-            demo_url = project.demo_url,
             is_completed = project.is_completed,
-            progress_note = project.progress_note,
-            created_at = project.created_at,
-            updated_at = project.updated_at,
             project_techtags = techtags
         )
         ret.append(projectitem)
