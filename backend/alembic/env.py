@@ -7,7 +7,7 @@ from alembic import context
 from dotenv import load_dotenv
 
 from app.database import Base
-from app.models.user_models import User
+from backend.app.models.auth_models import User
 from app.models.project_models import Project , TechTag , Project_TechTag
 
 backend_dir = Path(__file__).resolve().parent.parent
