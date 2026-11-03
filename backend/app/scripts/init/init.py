@@ -4,7 +4,9 @@ from pathlib import Path
 from sqlalchemy import inspect , text
 
 from app.database import engine , SessionLocal
+from app.models.auth_models import User
 from app.models.project_models import TechTag
+from app.security import hash_password
 
 inspector = inspect(engine)
 table_names = inspector.get_table_names(schema="public")
@@ -52,6 +54,17 @@ def seed() :
     with SessionLocal.begin() as db:
         for techtag in techtags:
             db.add(TechTag(name=techtag["name"].strip()))
+
+    users = data["users"]
+    with SessionLocal.begin() as db:
+        for user in users :
+            db.add(User(
+                username = user["username"],
+                hashed_password = hash_password(user["password"]),
+                is_admin = user["is_admin"]
+            ))
+    
+        
     print("导入种子数据成功 !")
 
     

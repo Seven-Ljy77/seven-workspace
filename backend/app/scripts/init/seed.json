@@ -18,5 +18,12 @@
         { "name": "Docker Compose" },
         { "name": "Caddy" },
         { "name": "JWT" }
+    ],
+    "users": [
+        {
+            "username": "admin",
+            "password": "111",
+            "is_admin": true
+        }
     ]
 }
