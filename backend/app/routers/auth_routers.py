@@ -1,11 +1,12 @@
 from fastapi import APIRouter , Depends , HTTPException , status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from datetime import datetime , timezone
 
 from app.models.auth_models import User , RefreshToken
 from app.database import get_db
 from app.security import check_password_hash , create_accesstoken , create_refreshtoken , hash_refreshtoken , get_refreshtoken_expire_at
-from app.schemas.auth_schemas import LoginRequest , LoginResponse
+from app.schemas.auth_schemas import LoginRequest , LoginResponse , RefreshRequest , RefreshResponse
 
 router = APIRouter(
     prefix="/api/auth",
@@ -43,5 +44,45 @@ def login(
 
     db.add(refreshtoken)
     db.commit()
+
+    return payload
+
+@router.post(
+    "/refresh",
+    response_model=RefreshResponse
+)
+def refresh(
+    data : RefreshRequest,
+    db : Session = Depends(get_db)
+) :
+    httpexception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Refresh Token 无效",
+        headers={
+            "WWW-Authenticate" : "Bearer"
+        }
+    )
+    
+    hashed_refreshtoken = hash_refreshtoken(data.refresh_token)
+
+    refreshtoken = db.execute(
+        select(RefreshToken).where(RefreshToken.hashed_refreshtoken == hashed_refreshtoken)
+    ).scalar_one_or_none()
+
+    if refreshtoken is None or not refreshtoken.is_active or refreshtoken.expire_at <= datetime.now(timezone.utc) :
+        raise httpexception
+
+    user = db.execute(
+        select(User).where(User.id == refreshtoken.user_id)
+    ).scalar_one_or_none()
+
+    if user is None :
+        raise httpexception
+
+    access_token = create_accesstoken(refreshtoken.user_id)
+
+    payload = RefreshResponse(
+        access_token=access_token
+    )
 
     return payload
