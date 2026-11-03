@@ -5,7 +5,14 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.auth_models import User
 from app.models.project_models import Project , TechTag , Project_TechTag
-from app.schemas.project_schemas import GetPublicProjectsResponseItem , GetDetailedProjectResponse , CreateProjectRequest , ModifyProjectRequest
+from app.schemas.project_schemas import (
+    GetPublicProjectsResponseItem , 
+    GetPublicDetailedProjectResponse , 
+    CreateProjectRequest , 
+    ModifyProjectRequest , 
+    GetPrivateProjectsResponseItem , 
+    GetPrivateDetailedProjectResponse
+)
 from app.dependencies.auth_dependencies import require_admin
 
 router = APIRouter(
@@ -42,9 +49,9 @@ def get_public_projects(
 
 @router.get(
     "/public/{project_id}",
-    response_model=GetDetailedProjectResponse
+    response_model=GetPublicDetailedProjectResponse
 )
-def get_detailed_project(
+def get_public_detailed_project(
     project_id : int,
     db : Session = Depends(get_db)
 ) :
@@ -59,7 +66,7 @@ def get_detailed_project(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Found")
 
     techtags = _get_project_techtags(project)
-    detailedprojectitem = GetDetailedProjectResponse (
+    detailedprojectitem = GetPublicDetailedProjectResponse (
         id = project.id,
         title = project.title,
         summary = project.summary,
@@ -217,10 +224,97 @@ def modify_project(
     db.commit()
     
     return
-    
+
+@router.delete(
+    "/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_project(
+    project_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db) 
+) :
+    project = db.execute(
+        select(Project).where(Project.id == project_id)
+    ).scalar_one_or_none()
+
+    if project is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Found")
+
+    db.delete(project)
+    db.commit()
+
+    return
+
+@router.get(
+    "/private",
+    response_model=list[GetPrivateProjectsResponseItem]
+)
+def get_private_projects(
+    db : Session = Depends(get_db),
+    _ : User = Depends(require_admin)
+) :
+    projects = db.execute(
+        select(Project)
+    ).scalars().all()
+
+    projectitems = []
+
+    for project in projects :
+        techtags = _get_project_techtags(project)
+
+        projectitem = GetPrivateProjectsResponseItem (
+            id = project.id,
+            title = project.title,
+            summary = project.summary,
+            is_completed = project.is_completed,
+            project_techtags = techtags,
+            is_public = project.is_public
+        )
+        projectitems.append(projectitem)
+
+    return projectitems
+
+@router.get(
+    "/private/{project_id}",
+    response_model=GetPrivateDetailedProjectResponse
+)
+def get_private_detailed_project(
+    project_id : int,
+    db : Session = Depends(get_db),
+    _ : User = Depends(require_admin)
+) :
+    project = db.execute(
+        select(Project).where(
+            Project.id == project_id
+        )
+    ).scalar_one_or_none()
+
+    if project is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Found")
+
+    techtags = _get_project_techtags(project)
+    detailedprojectitem = GetPrivateDetailedProjectResponse (
+        id = project.id,
+        title = project.title,
+        summary = project.summary,
+        description = project.description,
+        source_url = project.source_url,
+        demo_url = project.demo_url,
+        is_completed = project.is_completed,
+        progress_note = project.progress_note,
+        created_at = project.created_at,
+        updated_at = project.updated_at,
+        project_techtags = techtags,
+        is_public = project.is_public
+    )
+
+    return detailedprojectitem
 
 
 
+
+# ===================== 辅助函数 ========================
 
 def _get_project_techtags(project: Project) -> list[str]:
     techtags = []

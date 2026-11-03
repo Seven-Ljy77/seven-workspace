@@ -10,7 +10,7 @@ class GetPublicProjectsResponseItem(BaseModel) :
     is_completed : bool
     project_techtags : list[str]
 
-class GetDetailedProjectResponse(BaseModel) :
+class GetPublicDetailedProjectResponse(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
 
     id : int
@@ -40,3 +40,9 @@ class CreateProjectRequest(BaseModel) :
 
 class ModifyProjectRequest(CreateProjectRequest) :
     pass
+
+class GetPrivateProjectsResponseItem(GetPublicProjectsResponseItem) :
+    is_public : bool
+
+class GetPrivateDetailedProjectResponse(GetPublicDetailedProjectResponse) :
+    is_public : bool
