@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import inspect , text
 
 from app.database import engine , SessionLocal
-from app.models.models import TechTag
+from app.models.project_models import TechTag
 
 inspector = inspect(engine)
 table_names = inspector.get_table_names(schema="public")
