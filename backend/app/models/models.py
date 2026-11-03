@@ -1,5 +1,5 @@
 from datetime import datetime , timezone
-from sqlalchemy import String , DateTime , Boolean , Text
+from sqlalchemy import ForeignKey , UniqueConstraint , String , DateTime , Boolean , Text , Integer
 from sqlalchemy.orm import Mapped , mapped_column , relationship
 
 from app.database import Base
@@ -37,6 +37,7 @@ class Project(Base) :
     # 公开状态，默认非公开
     is_public : Mapped[bool] = mapped_column(Boolean , nullable=False , default=False)
 
+    # 创建时间与更新时间
     created_at : Mapped[datetime] = mapped_column(DateTime(timezone=True) ,
         default=lambda : datetime.now(timezone.utc) ,
         nullable=False
@@ -47,3 +48,38 @@ class Project(Base) :
         onupdate=lambda : datetime.now(timezone.utc) ,
         nullable=False
     )
+
+    project_techtags : Mapped[list["Project_TechTag"]] = relationship(
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+
+class TechTag(Base) :
+    __tablename__ = "techtags"
+
+    id : Mapped[int] = mapped_column(primary_key=True)
+    name : Mapped[str] = mapped_column(String(127) , nullable=False , unique=True)
+
+    project_techtags : Mapped[list["Project_TechTag"]] = relationship(
+        back_populates="tag",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+
+class Project_TechTag(Base) :
+    __tablename__ = "project_techtags"
+    __table_args__ = (
+        UniqueConstraint(
+            "project_id",
+            "techtag_id",
+            name="uq_project_techtag_pair",
+        ),
+    )
+
+    id : Mapped[int] = mapped_column(primary_key=True)
+    project_id : Mapped[int] = mapped_column(Integer , ForeignKey("projects.id" , ondelete="CASCADE"))
+    techtag_id : Mapped[int] = mapped_column(Integer , ForeignKey("techtags.id" , ondelete="CASCADE"))
+
+    project : Mapped[Project] = relationship(back_populates="project_techtags")
+    tag : Mapped[TechTag] = relationship(back_populates="project_techtags")
