@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.project_models import Project
+from app.models.project_models import Project , TechTag
 from app.schemas.project_schemas import ProjectItem , DetailedProjectItem , TechTagItem
 
 router = APIRouter(
@@ -20,7 +20,7 @@ def get_public_projects(
 ) :
     projects = db.execute(
         select(Project).where(Project.is_public == True)
-    ).scalars()
+    ).scalars().all
 
     projectitems = []
 
@@ -72,6 +72,20 @@ def get_detailed_project(
     )
 
     return detailedprojectitem
+
+@router.get(
+    "/techtag",
+    response_model=list[TechTagItem]
+)
+def get_techtags(
+    db : Session = Depends(get_db)
+) :
+    techtags = db.execute(
+        select(TechTag)
+    ).scalars().all()
+
+    return techtags
+
 
 def _get_project_techtags(project: Project) -> list[TechTagItem]:
     techtags = []
