@@ -5,8 +5,8 @@ from datetime import datetime , timezone
 
 from app.models.auth_models import User , RefreshToken
 from app.database import get_db
-from app.security import check_password_hash , create_accesstoken , create_refreshtoken , hash_refreshtoken , get_refreshtoken_expire_at
-from app.schemas.auth_schemas import LoginRequest , LoginResponse , RefreshRequest , RefreshResponse , LogoutRequest
+from app.security import check_password_hash , hash_password , create_accesstoken , create_refreshtoken , hash_refreshtoken , get_refreshtoken_expire_at
+from app.schemas.auth_schemas import LoginRequest , LoginResponse , RefreshRequest , RefreshResponse , LogoutRequest , RegisterRequest
 from app.dependencies.auth_dependencies import get_current_user
 
 router = APIRouter(
@@ -125,6 +125,31 @@ def logout(
         raise httpexception
 
     refreshtoken.is_active = False
+    db.commit()
+
+    return
+
+@router.post(
+    "/register",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def register(
+    data : RegisterRequest,
+    db : Session = Depends(get_db)
+) :
+    user = db.execute(
+        select(User).where(User.username == data.username)
+    ).scalar_one_or_none()
+
+    if user is not None :
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT , detail="User Existed")
+
+    user = User(
+        username = data.username,
+        hashed_password = hash_password(data.password)
+    )
+
+    db.add(user)
     db.commit()
 
     return
