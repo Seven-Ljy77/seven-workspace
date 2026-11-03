@@ -19,7 +19,9 @@ def truncate() :
     confirm = input("请确认：[yes/no]  ")
 
     if confirm == "yes" :
-        table_name_str = ", ".join(table_names)
+        table_name_str = ", ".join(
+            f'public."{table_name}"' for table_name in table_names
+        )
         with engine.begin() as connection :
             connection.execute(text(
                 f"TRUNCATE {table_name_str} "
@@ -54,6 +56,10 @@ def seed() :
 
     
 def print_usage() :
+    print("Usage : python -m app.scripts.init.init [--reset-only]")
+    print("Without arg '--reset-only' : Truncate and Seed ")
+    print("With arg '--reset-only' : Truncate only ")
+    print("Please prepare the seed data in seed.json")
     exit(1)
 
 def main() :
@@ -61,7 +67,7 @@ def main() :
     if arglen == 1 :
         truncate()
         seed()
-    if arglen == 2 :
+    elif arglen == 2 :
         if sys.argv[1] != "--reset-only" :
             print_usage()
         truncate()
