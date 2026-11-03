@@ -11,7 +11,10 @@ from app.schemas.project_schemas import (
     CreateProjectRequest , 
     ModifyProjectRequest , 
     GetPrivateProjectsResponseItem , 
-    GetPrivateDetailedProjectResponse
+    GetPrivateDetailedProjectResponse ,
+    CreateTechTagRequest , 
+    GetTechTagsResponseItem ,
+    PatchTechTagRequest
 )
 from app.dependencies.auth_dependencies import require_admin
 
@@ -81,15 +84,6 @@ def get_public_detailed_project(
     )
 
     return detailedprojectitem
-
-@router.get(
-    "/techtag",
-    response_model=list[str]
-)
-def get_techtags(
-    db : Session = Depends(get_db)
-) :
-    return db.execute(select(TechTag.name)).scalars().all()
 
 @router.post(
     "",
@@ -311,6 +305,95 @@ def get_private_detailed_project(
 
     return detailedprojectitem
 
+@router.get(
+    "/techtag",
+    response_model=list[GetTechTagsResponseItem]
+)
+def get_techtags(
+    db : Session = Depends(get_db)
+) :
+    return db.execute(select(TechTag)).scalars().all()
+
+@router.post(
+    "/techtag",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def create_techtag(
+    data : CreateTechTagRequest,
+    db : Session = Depends(get_db) ,
+    _ : User = Depends(require_admin)
+) :
+    techtag = db.execute(
+        select(TechTag).where(TechTag.name == data.name)
+    ).scalar_one_or_none()
+
+    if techtag is not None :
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT , detail="TechTag Existed")
+
+    techtag = TechTag(
+        name = data.name
+    )
+
+    db.add(techtag)
+    db.commit()
+
+    return
+
+@router.delete(
+    "/techtag/{techtag_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_techtag(
+    techtag_id : int,
+    db : Session = Depends(get_db),
+    _ : User = Depends(require_admin)
+) :
+    techtag = db.execute(
+        select(TechTag).where(TechTag.id == techtag_id)
+    ).scalar_one_or_none()
+
+    if techtag is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="TechTag Not Found")
+
+    db.delete(techtag)
+    db.commit()
+
+    return
+
+@router.patch(
+    "/techtag/{techtag_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def patch_techtag(
+    techtag_id : int,
+    data : PatchTechTagRequest,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    techtag = db.execute(
+        select(TechTag).where(TechTag.id == techtag_id)
+    ).scalar_one_or_none()
+
+    if techtag is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="TechTag Not Found")
+
+    existing = db.execute(
+        select(TechTag).where(
+            TechTag.name == data.name,
+            TechTag.id != techtag_id,
+        )
+    ).scalar_one_or_none()
+
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="TechTag Existed",
+        )
+
+    techtag.name = data.name
+    db.commit()
+
+    return
 
 
 

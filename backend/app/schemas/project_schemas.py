@@ -46,3 +46,19 @@ class GetPrivateProjectsResponseItem(GetPublicProjectsResponseItem) :
 
 class GetPrivateDetailedProjectResponse(GetPublicDetailedProjectResponse) :
     is_public : bool
+
+class CreateTechTagRequest(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    name : str
+
+class GetTechTagsResponseItem(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    id : int
+    name : str
+
+class PatchTechTagRequest(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    name : str
