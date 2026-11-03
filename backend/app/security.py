@@ -1,6 +1,6 @@
 import os
 from datetime import datetime , timezone , timedelta
-
+import secrets
 from dotenv import load_dotenv
 from pwdlib import PasswordHash
 import jwt
@@ -31,3 +31,6 @@ def create_accesstoken(id : int) -> str :
         algorithm=ALGORITHM
     )
 
+# 生成 64 位 refreshtoken
+def create_refreshtoken() -> str :
+    return secrets.token_hex(32)
