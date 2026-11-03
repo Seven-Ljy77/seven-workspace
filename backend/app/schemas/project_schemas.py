@@ -37,3 +37,6 @@ class CreateProjectRequest(BaseModel) :
     is_public : bool
     progress_note : str | None = None
     techtags : list[str]
+
+class ModifyProjectRequest(CreateProjectRequest) :
+    pass
