@@ -218,3 +218,68 @@ def test_logout_correctness(client) :
         }
     )
     assert response.status_code == 401
+
+def test_me(client) :
+    payload = {
+        "username" : "Alice",
+        "password" : "123"
+    }
+    response = client.post("/api/auth/register" , json=payload)
+    assert response.status_code == 204
+    response = client.post("/api/auth/login" , json=payload)
+    assert response.status_code == 200
+    data = response.json()
+
+    response = client.get("/api/auth/users/me" , headers={
+        "Authorization" : f"Bearer {data["access_token"]}"
+    })
+
+    assert response.status_code == 200
+    assert "hashed_password" not in response.json()
+
+    response = client.get("/api/auth/users/me")
+    assert response.status_code == 401
+
+def test_modify_user_admin(client , test_engine) :
+    payloadA = {
+        "username" : "Alice",
+        "password" : "123"
+    }
+    payloadB = {
+        "username" : "Peter",
+        "password" : "123"
+    }
+
+    response = client.post("/api/auth/register" , json=payloadA)
+    assert response.status_code == 204
+    response = client.post("/api/auth/register" , json=payloadB)
+    assert response.status_code == 204
+    response = client.post("/api/auth/login" , json=payloadA)
+    assert response.status_code == 200
+    access_token = response.json()["access_token"]
+
+    response = client.patch("/api/auth/users/2" , headers={
+        "Authorization" : f"Bearer {access_token}"
+    } , json={
+        "is_admin" : True
+    })
+
+    assert response.status_code == 403
+
+    with Session(test_engine) as db :
+        user = db.execute(
+            select(User).where(User.id == 1)
+        ).scalar_one_or_none()
+
+        assert user is not None
+
+        user.is_admin = True
+        db.commit()
+
+    response = client.patch("/api/auth/users/2" , headers={
+        "Authorization" : f"Bearer {access_token}"
+    } , json={
+        "is_admin" : True
+    })
+
+    assert response.status_code == 204
