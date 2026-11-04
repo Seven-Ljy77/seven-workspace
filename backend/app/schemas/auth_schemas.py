@@ -43,3 +43,16 @@ class GetMeResponse(BaseModel) :
     username : str
     is_admin : bool
     created_at : datetime
+
+class ModifyUserAdminRequest(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    is_admin : bool
+
+class GetUsersResponseItem(BaseModel) :
+    model_config = ConfigDict(from_attributes=True)
+
+    id : int
+    username : str
+    is_admin : bool
+    created_at : datetime

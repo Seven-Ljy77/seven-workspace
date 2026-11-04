@@ -20,9 +20,11 @@ from app.schemas.auth_schemas import (
     RefreshResponse , 
     LogoutRequest , 
     RegisterRequest , 
-    GetMeResponse
+    GetMeResponse , 
+    ModifyUserAdminRequest , 
+    GetUsersResponseItem
 )
-from app.dependencies.auth_dependencies import get_current_user
+from app.dependencies.auth_dependencies import get_current_user , require_admin
 
 router = APIRouter(
     prefix="/api/auth",
@@ -177,3 +179,40 @@ def get_me(
     user : User = Depends(get_current_user)
 ) :
     return user
+
+@router.patch(
+    "/users/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def modify_user_admin(
+    user_id : int,
+    data : ModifyUserAdminRequest , 
+    current_user : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    user = db.execute(
+        select(User).where(User.id == user_id)
+    ).scalar_one_or_none()
+
+    if user is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="User Not Found")
+
+    if user.id == current_user.id : 
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN , detail="Could Not Change Your Own Admin Status")
+
+    user.is_admin = data.is_admin
+    db.commit()
+
+    return
+
+@router.get(
+    "/users",
+    response_model=list[GetUsersResponseItem]
+)
+def get_users(
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    return db.execute(
+        select(User)
+    ).scalars().all()
