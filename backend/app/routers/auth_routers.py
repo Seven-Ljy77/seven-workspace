@@ -172,7 +172,7 @@ def register(
     return
 
 @router.get(
-    "/me",
+    "/users/me",
     response_model=GetMeResponse
 )
 def get_me(
