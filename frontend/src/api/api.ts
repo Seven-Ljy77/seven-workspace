@@ -9,15 +9,25 @@ export async function request<T>(path : string , options : RequestInit = {} , au
 
     if (auth) {
         const accessToken = localStorage.getItem('access_token')
-        if (!accessToken)
-            throw new Error('请先登录')
+        const tokenType = localStorage.getItem('token_type')
+        if (!accessToken || !tokenType)
+            throw new Error('登录状态失效，请先登录')
 
-        headers.set('Authorization', `Bearer ${accessToken}`)
+        headers.set('Authorization', `${tokenType} ${accessToken}`)
     }
 
     const response = await fetch(server_url + path, { ...options, headers })
     
     if (!response.ok) {
+        // 只要后端返回 401 就 refresh + 递归请求
+        if (response.status == 401 && auth == true) {
+            await refresh()
+            return request<T>(path , options , auth)
+        }
+
+        if (response.status == 500) 
+            throw new Error("服务器内部错误")
+
         let msg : string = `HTTP ${response.status}`
         try {
             const data : ErrorResponse = await response.json()
@@ -37,4 +47,33 @@ export async function request<T>(path : string , options : RequestInit = {} , au
 
     const data : T = await response.json()
     return data
+}
+
+type RefreshResponseToken = {
+    "access_token" : string,
+    "token_type" : string
+}
+
+async function refresh() {
+    const refresh_token = localStorage.getItem("refresh_token")
+    
+    if (!refresh_token)
+        throw new Error('登录状态失效，请先登录')
+
+    try {
+        const data : RefreshResponseToken = await request<RefreshResponseToken>("/api/auth/refresh" , {
+            method : "POST",
+            headers : {
+                "content-type" : "application/json"
+            } , 
+            body : JSON.stringify({
+                "refresh_token": refresh_token
+            })
+        })
+        localStorage.setItem("access_token" , data.access_token)
+        localStorage.setItem("token_type" , data.token_type)
+        return true
+    } catch (error) {
+        throw new Error('登录状态失效，请先登录')
+    }
 }
