@@ -23,6 +23,12 @@ export async function request<T>(path : string , options : RequestInit = {} , au
         }
         throw new Error(msg)
     }
+
+    // 处理 204
+    // 这里很傻逼，如果直接 return null 会被 tsc 因为 Promise<T> 而报错，因此必须强行指定返回 T 类型的 null
+    if(response.status == 204)
+        return null as T
+
     const data : T = await response.json()
     return data
 }
