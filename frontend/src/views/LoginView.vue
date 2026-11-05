@@ -52,6 +52,11 @@
                 msg = "未知错误"
             console.log(msg)
             err.value = msg
+
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("refresh_token");
+            localStorage.removeItem("token_type");
+            localStorage.removeItem("User");
         } finally {
             loading.value = false
         }

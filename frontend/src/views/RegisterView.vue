@@ -24,7 +24,6 @@
         try {
             err.value = ""
             loading.value = true
-            // register_success.value = false
             await request<null>("/api/auth/register" , {
                 method : "POST",
                 headers : {
