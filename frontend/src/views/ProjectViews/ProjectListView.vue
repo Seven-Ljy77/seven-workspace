@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { onMounted , ref } from 'vue';
     import { type PublicProject } from '../../types/project';
-    import { server_url } from '../../api/api';
+    import { request } from '../../api/api.ts';
     import Project from '../../components/Project.vue';
     
     const publicProjectList = ref<PublicProject[]>([])
@@ -10,12 +10,7 @@
 
     onMounted(async() => {
         try {
-            const response = await fetch(server_url + "/api/project/public")
-            if (!response.ok){
-                const data : { detail: string } = await response.json()
-                throw new Error(`${response.status} : ${data.detail}`)
-            }
-            publicProjectList.value = await response.json()
+            publicProjectList.value = await request<PublicProject[]>("/api/project/public")
             err.value = ""
         } catch (error : unknown) {
             let msg : string ;

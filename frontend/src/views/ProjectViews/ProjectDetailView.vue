@@ -1,8 +1,8 @@
 <script setup lang="ts">
     import { ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
-    import { server_url } from '../../api/api';
-    import  { type PublicDetailedProject } from '../../types/project';
+    import { request } from '../../api/api.ts';
+    import { type PublicDetailedProject } from '../../types/project';
     import Project from '../../components/Project.vue';
 
     const route = useRoute()
@@ -22,12 +22,7 @@
         err.value = ""
 
         try {
-            const response = await fetch(server_url + `/api/project/public/${route.params.id}`)
-            if (!response.ok){
-                const data : { detail: string } = await response.json()
-                throw new Error(`${response.status} : ${data.detail}`)
-            }
-            project.value = await response.json()
+            project.value = await request<PublicDetailedProject>(`/api/project/public/${route.params.id}`)
             err.value = ""
         } catch (error) {
             let msg : string = ""
