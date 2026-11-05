@@ -53,10 +53,7 @@
             console.log(msg)
             err.value = msg
 
-            localStorage.removeItem("access_token");
-            localStorage.removeItem("refresh_token");
-            localStorage.removeItem("token_type");
-            localStorage.removeItem("User");
+            localStorage.clear()
         } finally {
             loading.value = false
         }
