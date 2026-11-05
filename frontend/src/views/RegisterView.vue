@@ -1,13 +1,18 @@
 <script setup lang="ts">
     import { ref , onMounted, useTemplateRef } from 'vue';
     import { request } from '../api/api';
+    import { useRouter } from 'vue-router';
+
+    const router = useRouter()
+    function go(path : string) {
+        router.push(path)
+    }
 
     const username = ref<string>("")
     const password = ref<string>("")
     const password_again = ref<string>("")
     const loading = ref<boolean>(false)
     const err = ref<string>("")
-    const register_success = ref<boolean>(false)
 
     const usernameInput = useTemplateRef<HTMLInputElement>("usernameInput")
 
@@ -19,7 +24,7 @@
         try {
             err.value = ""
             loading.value = true
-            register_success.value = false
+            // register_success.value = false
             await request<null>("/api/auth/register" , {
                 method : "POST",
                 headers : {
@@ -30,7 +35,8 @@
                     "password" : password.value
                 })
             })
-            register_success.value = true
+            window.alert("注册成功，请前往登录")
+            go("/login")
         } catch (error) {
             let msg : string 
             if (error instanceof Error)
@@ -55,7 +61,6 @@
         <button class="register-button" v-on:click="register()" v-bind:disabled="loading || (password != password_again) || !password || !username">提交</button>
         <p v-if="loading">加载中</p>
         <p v-else-if="err != ''">{{ err }}</p>
-        <p v-else-if="register_success">注册成功</p>
     </div>
 </template>
 
