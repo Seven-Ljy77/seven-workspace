@@ -1,8 +1,8 @@
 <script setup lang="ts">
     import { onMounted , ref } from 'vue';
-    import { type PublicProject } from '../types/project';
-    import { server_url } from '../api/api';
-    import Project from '../components/Project.vue';
+    import { type PublicProject } from '../../types/project';
+    import { server_url } from '../../api/api';
+    import Project from '../../components/Project.vue';
     
     const publicProjectList = ref<PublicProject[]>([])
     const loading = ref<boolean>(true)

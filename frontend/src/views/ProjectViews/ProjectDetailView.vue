@@ -1,9 +1,9 @@
 <script setup lang="ts">
     import { ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
-    import { server_url } from '../api/api';
-    import  { type PublicDetailedProject } from '../types/project';
-    import Project from '../components/Project.vue';
+    import { server_url } from '../../api/api';
+    import  { type PublicDetailedProject } from '../../types/project';
+    import Project from '../../components/Project.vue';
 
     const route = useRoute()
     const project = ref<PublicDetailedProject | null>(null)
