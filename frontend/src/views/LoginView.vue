@@ -7,7 +7,7 @@
 
     const router = useRouter()
     function go(path : string) {
-        router.push(path)
+        return router.push(path)
     }
 
     const username = ref<string>("")
