@@ -4,6 +4,7 @@
     import { request } from '../api/api';
     import { type Token } from '../types/main';
     import { me } from '../utils/me';
+    import currentUser from '../utils/authStatus';
 
     const router = useRouter()
     function go(path : string) {
@@ -57,6 +58,7 @@
             localStorage.removeItem("refresh_token")
             localStorage.removeItem("token_type")
             localStorage.removeItem("User")
+            currentUser.value = null
         } finally {
             loading.value = false
         }

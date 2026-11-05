@@ -1,5 +1,20 @@
 <script setup lang="ts">
     import { RouterView , RouterLink } from 'vue-router';
+    import currentUser from './utils/authStatus';
+    import { onMounted } from 'vue';
+
+    onMounted(() => {
+        const str = localStorage.getItem("User")
+        if (str == null)
+            currentUser.value = null
+        else {
+            try {
+                currentUser.value = JSON.parse(str) 
+            } catch (error) {
+                currentUser.value = null
+            }
+        }
+    })
 </script>
 
 <template>
@@ -8,8 +23,9 @@
         <RouterLink class="website-name" to="/"><span>Seven's Workspace</span></RouterLink>
         <div class="link-section">
             <RouterLink class="link" to="/projects">项目</RouterLink>
-            <RouterLink class="link" to="/login">登录</RouterLink>
-            <RouterLink class="link" to="/register">注册</RouterLink>
+            <RouterLink class="link" to="/login" v-if="currentUser == null">登录</RouterLink>
+            <RouterLink class="link" to="/register" v-if="currentUser == null">注册</RouterLink>
+            <RouterLink class="link" to="/" v-if="currentUser != null">你好，{{ currentUser.username }}</RouterLink>
         </div>
     </header>
 
@@ -82,3 +98,5 @@
         margin: 10px
     }
 </style>
+
+// 缺少组件：管理员控制台总页面，用户个人主页
