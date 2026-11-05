@@ -52,15 +52,21 @@
 
 <template>
     <h1>注册</h1>
-    <div class="register-section">
-        <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput">
-        <input class="register-input" placeholder="请输入密码" v-model="password" type="password">
-        <input class="register-input" placeholder="请再次输入密码" v-model="password_again" type="password">
+    <form class="register-section" v-on:submit.prevent="register()">
+        <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput" autocomplete="username">
+        <input class="register-input" placeholder="请输入密码" v-model="password" type="password" autocomplete="new-password">
+        <input class="register-input" placeholder="请再次输入密码" v-model="password_again" type="password" autocomplete="new-password">
         <p v-if="password_again && password != password_again">两次密码输入不一致 !</p>
-        <button class="register-button" v-on:click="register()" v-bind:disabled="loading || (password != password_again) || !password || !username">提交</button>
+        <button
+            type="submit"
+            class="register-button"
+            v-bind:disabled="loading || (password != password_again) || !password || !username"
+        >
+            提交
+        </button>
         <p v-if="loading">加载中</p>
         <p v-else-if="err != ''">{{ err }}</p>
-    </div>
+    </form>
 </template>
 
 <style lang="css" scoped>

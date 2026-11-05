@@ -62,13 +62,19 @@
 
 <template>
     <h1>登录</h1>
-    <div class="login-section">
-        <input class="login-input" placeholder="请输入用户名" v-model="username" ref="usernameInput">
-        <input class="login-input" placeholder="请输入密码" v-model="password" type="password">
-        <button class="login-button" v-on:click="login()" v-bind:disabled="loading || !password || !username">提交</button>
+    <form class="login-section" v-on:submit.prevent="login()">
+        <input class="login-input" placeholder="请输入用户名" v-model="username" ref="usernameInput" autocomplete="username">
+        <input class="login-input" placeholder="请输入密码" v-model="password" type="password" autocomplete="current-password">
+        <button
+            type="submit"
+            class="login-button"
+            v-bind:disabled="loading || !password || !username"
+        >
+            提交
+        </button>
         <p v-if="loading">加载中</p>
         <p v-else-if="err != ''">{{ err }}</p>
-    </div>
+    </form>
 </template>
 
 <style lang="css" scoped>
