@@ -3,6 +3,7 @@
     import { useRouter } from 'vue-router';
     import { request } from '../api/api';
     import { type Token } from '../types/main';
+    import { me } from '../utils/me';
 
     const router = useRouter()
     function go(path : string) {
@@ -37,7 +38,9 @@
             
             localStorage.setItem("access_token" , data.access_token)
             localStorage.setItem("refresh_token" , data.refresh_token)
-            localStorage.setItem("token_type" , data.token_type)            
+            localStorage.setItem("token_type" , data.token_type)
+
+            await me()
 
             window.alert("登录成功")
             go("/")

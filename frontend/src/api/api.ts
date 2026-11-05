@@ -4,12 +4,18 @@ type ErrorResponse = {
     detail : string
 }
 
-// RequestInit 的写法使在传 request 参数时像传 fetch 参数一样
 export async function request<T>(path : string , options : RequestInit = {} , auth : boolean = false) : Promise<T> {
-    if (auth)
-        console.log("auth");
+    const headers = new Headers(options.headers)
 
-    const response = await fetch(server_url + path , options)
+    if (auth) {
+        const accessToken = localStorage.getItem('access_token')
+        if (!accessToken)
+            throw new Error('请先登录')
+
+        headers.set('Authorization', `Bearer ${accessToken}`)
+    }
+
+    const response = await fetch(server_url + path, { ...options, headers })
     
     if (!response.ok) {
         let msg : string = `HTTP ${response.status}`

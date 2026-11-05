@@ -4,3 +4,9 @@ export type Token = {
     token_type : string
 }
 
+export type User = {
+    id : number,
+    username : string,
+    is_admin : boolean,
+    created_at : string
+}
