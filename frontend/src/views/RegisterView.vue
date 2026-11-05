@@ -4,6 +4,7 @@
 
     const username = ref<string>("")
     const password = ref<string>("")
+    const password_again = ref<string>("")
     const loading = ref<boolean>(false)
     const err = ref<string>("")
     const register_success = ref<boolean>(false)
@@ -50,7 +51,9 @@
     <div class="register-section">
         <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput">
         <input class="register-input" placeholder="请输入密码" v-model="password" type="password">
-        <button class="register-button" v-on:click="register()" v-bind:disabled="loading">提交</button>
+        <input class="register-input" placeholder="请再次输入密码" v-model="password_again" type="password">
+        <p v-if="password_again && password != password_again">两次密码输入不一致 !</p>
+        <button class="register-button" v-on:click="register()" v-bind:disabled="loading || (password != password_again) || !password || !username">提交</button>
         <p v-if="loading">加载中</p>
         <p v-else-if="err != ''">{{ err }}</p>
         <p v-else-if="register_success">注册成功</p>
