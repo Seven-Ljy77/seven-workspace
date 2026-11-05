@@ -5,13 +5,14 @@
     import Project from '../../components/Project.vue';
     
     const publicProjectList = ref<PublicProject[]>([])
-    const loading = ref<boolean>(true)
+    const loading = ref<boolean>(false)
     const err = ref<string>("")
 
     onMounted(async() => {
         try {
-            publicProjectList.value = await request<PublicProject[]>("/api/project/public")
             err.value = ""
+            loading.value = true
+            publicProjectList.value = await request<PublicProject[]>("/api/project/public")
         } catch (error : unknown) {
             let msg : string ;
             if (error instanceof Error)

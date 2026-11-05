@@ -1,3 +1,84 @@
-<template>
+<script setup lang="ts">
+    import { ref , onMounted, useTemplateRef } from 'vue';
+    import { request } from '../api/api';
 
+    const username = ref<string>("")
+    const password = ref<string>("")
+    const loading = ref<boolean>(false)
+    const err = ref<string>("")
+    const register_success = ref<boolean>(false)
+
+    const usernameInput = useTemplateRef<HTMLInputElement>("usernameInput")
+
+    onMounted(() => {
+        usernameInput.value?.focus()
+    })
+
+    async function register() {
+        try {
+            err.value = ""
+            loading.value = true
+            await request<null>("/api/auth/register" , {
+                method : "POST",
+                headers : {
+                    "content-type" : "Application/json"
+                },
+                body : JSON.stringify({
+                    "username" : username.value,
+                    "password" : password.value
+                })
+            })
+            register_success.value = true
+        } catch (error) {
+            let msg : string 
+            if (error instanceof Error)
+                msg = error.message
+            else
+                msg = "未知错误"
+            console.log(msg)
+            err.value = msg
+        } finally {
+            loading.value = false
+        }
+
+        
+    }
+</script>
+
+<template>
+    <h1>注册</h1>
+    <div class="register-section">
+        <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput">
+        <input class="register-input" placeholder="请输入密码" v-model="password" type="password">
+        <button class="register-button" v-on:click="register()" v-bind:disabled="loading">提交</button>
+        <p v-if="loading">加载中</p>
+        <p v-else-if="err != ''">{{ err }}</p>
+        <p v-else-if="register_success">注册成功</p>
+    </div>
 </template>
+
+<style lang="css" scoped>
+    .register-section {
+        display: flex;
+        flex-direction: column;
+        background-color: rgb(235, 253, 252);
+        align-items: center;
+        margin: auto;
+        min-height: 50%;
+        max-width: 50%;
+    }
+
+    .register-input {
+        margin: 10px;
+        height: 30px;
+        width: 200px;
+        padding: 0;
+        font-size: 1.2rem;
+    }
+
+    .register-button {
+        margin: 10px;
+        height: 30px;
+        width: 200px;
+    }
+</style>

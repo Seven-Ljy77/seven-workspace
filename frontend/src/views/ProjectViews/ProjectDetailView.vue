@@ -7,7 +7,7 @@
 
     const route = useRoute()
     const project = ref<PublicDetailedProject | null>(null)
-    const loading = ref<boolean>(true)
+    const loading = ref<boolean>(false)
     const err = ref<string>("")
 
     watch(
@@ -18,12 +18,10 @@
 
     async function loadProject() {
         project.value = null
-        loading.value = true
-        err.value = ""
-
         try {
-            project.value = await request<PublicDetailedProject>(`/api/project/public/${route.params.id}`)
             err.value = ""
+            loading.value = true
+            project.value = await request<PublicDetailedProject>(`/api/project/public/${route.params.id}`)
         } catch (error) {
             let msg : string = ""
             if (error instanceof Error)
