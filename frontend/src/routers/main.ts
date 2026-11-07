@@ -5,6 +5,7 @@ import RegisterView from "../views/RegisterView.vue";
 import LoginView from "../views/LoginView.vue";
 import UserManageView from "../views/UserManageView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
+import AdminHomeView from "../views/AdminHomeView.vue";
 
 import project_routes from "./project.ts";
 
@@ -28,6 +29,10 @@ let routes = [
     {
         path: '/:pathMatch(.*)*',
         component : NotFoundView
+    },
+    {
+        path : "/admin",
+        component : AdminHomeView
     }
 ]
 

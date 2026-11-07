@@ -55,7 +55,7 @@
             localStorage.removeItem("User")
             currentUser.value = null
         }
-    }
+    }   
 </script>
 
 <template>
@@ -68,6 +68,7 @@
             <RouterLink class="link" to="/login" v-if="currentUser == null">登录</RouterLink>
             <RouterLink class="link" to="/register" v-if="currentUser == null">注册</RouterLink>
             <RouterLink class="link" to="/" v-if="currentUser != null">你好，{{ currentUser.username }}</RouterLink>
+            <RouterLink class="link" to="/admin" v-if="currentUser != null && currentUser.is_admin">后台管理</RouterLink>
             <button class="link" type="button" v-if="currentUser != null" v-on:click="logout()" v-bind:disabled="logoutLoading">退出登录</button>
         </div>
     </header>
@@ -146,5 +147,3 @@
         margin: 10px
     }
 </style>
-
-// 缺少组件：管理员控制台总页面，用户个人主页
