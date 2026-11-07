@@ -1,7 +1,8 @@
 <script setup lang="ts">
     import { RouterView , RouterLink } from 'vue-router';
     import currentUser from './utils/authStatus';
-    import { onMounted } from 'vue';
+    import { onMounted, ref } from 'vue';
+    import { request } from './api/api';
 
     onMounted(() => {
         const str = localStorage.getItem("User")
@@ -15,6 +16,44 @@
             }
         }
     })
+
+    const logoutLoading = ref<boolean>(false)
+
+    async function logout() {
+        try{
+            logoutLoading.value = true
+            const access_token = localStorage.getItem("access_token")
+            const refresh_token = localStorage.getItem("refresh_token")
+            const token_type = localStorage.getItem("token_type")
+
+            if (!access_token || !refresh_token || !token_type)
+                throw new Error("登陆状态失效，退出登录失败")
+            
+            await request<null>("/api/auth/logout" , {
+                method : "POST",
+                headers : {
+                    "content-type" : "application/json"
+                },
+                body : JSON.stringify({
+                    "refresh_token" : refresh_token
+                })
+            } , true)
+
+            window.alert("退出登录成功")
+        } catch (error) {
+            if (error instanceof Error)
+                window.alert(error.message)
+            else
+                window.alert("未知错误")
+        } finally {
+            logoutLoading.value = false
+            localStorage.removeItem("access_token")
+            localStorage.removeItem("refresh_token")
+            localStorage.removeItem("token_type")
+            localStorage.removeItem("User")
+            currentUser.value = null
+        }
+    }
 </script>
 
 <template>
@@ -26,6 +65,7 @@
             <RouterLink class="link" to="/login" v-if="currentUser == null">登录</RouterLink>
             <RouterLink class="link" to="/register" v-if="currentUser == null">注册</RouterLink>
             <RouterLink class="link" to="/" v-if="currentUser != null">你好，{{ currentUser.username }}</RouterLink>
+            <button class="link" type="button" v-if="currentUser != null" v-on:click="logout()" v-bind:disabled="logoutLoading">退出登录</button>
         </div>
     </header>
 
@@ -78,6 +118,11 @@
         text-decoration: none;
         padding: 0.25rem 0.5rem;
         margin: 0px 10px;
+
+        border: none;
+        background-color: transparent;
+        font-family: inherit;
+        cursor: pointer;
     }
 
     /* App.vue 底部页脚 */
