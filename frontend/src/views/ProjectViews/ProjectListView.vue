@@ -3,6 +3,7 @@
     import { type PublicProject } from '../../types/project';
     import { request } from '../../api/api.ts';
     import Project from '../../components/Project.vue';
+    import { showToast } from '../../utils/toastTrigger.ts';
     
     const publicProjectList = ref<PublicProject[]>([])
     const loading = ref<boolean>(false)
@@ -22,6 +23,7 @@
 
             console.log(msg)
             err.value = msg
+            showToast(msg , true)
         } finally {
             loading.value = false
         }

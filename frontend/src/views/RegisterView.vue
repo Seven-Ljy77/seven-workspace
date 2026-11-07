@@ -2,6 +2,7 @@
     import { ref , onMounted, useTemplateRef } from 'vue';
     import { request } from '../api/api';
     import { useRouter } from 'vue-router';
+    import { showToast } from '../utils/toastTrigger';
 
     const router = useRouter()
     function go(path : string) {
@@ -12,7 +13,6 @@
     const password = ref<string>("")
     const password_again = ref<string>("")
     const loading = ref<boolean>(false)
-    const err = ref<string>("")
 
     const usernameInput = useTemplateRef<HTMLInputElement>("usernameInput")
 
@@ -22,7 +22,6 @@
 
     async function register() {
         try {
-            err.value = ""
             loading.value = true
             await request<null>("/api/auth/register" , {
                 method : "POST",
@@ -34,7 +33,7 @@
                     "password" : password.value
                 })
             })
-            window.alert("注册成功，请前往登录")
+            showToast("注册成功，请前往登录" , false)
             go("/login")
         } catch (error) {
             let msg : string 
@@ -43,7 +42,7 @@
             else
                 msg = "未知错误"
             console.log(msg)
-            err.value = msg
+            showToast(msg , true)
         } finally {
             loading.value = false
         }
@@ -65,7 +64,6 @@
             提交
         </button>
         <p v-if="loading">加载中</p>
-        <p v-else-if="err != ''">{{ err }}</p>
     </form>
 </template>
 

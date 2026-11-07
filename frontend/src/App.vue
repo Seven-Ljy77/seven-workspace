@@ -3,6 +3,8 @@
     import currentUser from './utils/authStatus';
     import { onMounted, ref } from 'vue';
     import { request } from './api/api';
+    import Toast from './components/Toast.vue';
+    import { showToast, toastInfo } from './utils/toastTrigger.ts';
 
     onMounted(() => {
         const str = localStorage.getItem("User")
@@ -39,12 +41,12 @@
                 })
             } , true)
 
-            window.alert("退出登录成功")
+            showToast("退出登录成功" , false)
         } catch (error) {
             if (error instanceof Error)
-                window.alert(error.message)
+                showToast(error.message , true)
             else
-                window.alert("未知错误")
+                showToast("未知错误" , true)
         } finally {
             logoutLoading.value = false
             localStorage.removeItem("access_token")
@@ -57,6 +59,7 @@
 </script>
 
 <template>
+    <Toast v-bind:toast="toastInfo.toast" v-bind:errorMessage="toastInfo.errorMessage" v-if="toastInfo.valid"/>
 
     <header>
         <RouterLink class="website-name" to="/"><span>Seven's Workspace</span></RouterLink>

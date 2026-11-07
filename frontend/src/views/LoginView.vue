@@ -5,6 +5,7 @@
     import { type Token } from '../types/main';
     import { me } from '../utils/me';
     import currentUser from '../utils/authStatus';
+    import { showToast } from '../utils/toastTrigger';
 
     const router = useRouter()
     function go(path : string) {
@@ -14,7 +15,6 @@
     const username = ref<string>("")
     const password = ref<string>("")
     const loading = ref<boolean>(false)
-    const err = ref<string>("")
 
     const usernameInput = useTemplateRef<HTMLInputElement>("usernameInput")
 
@@ -24,7 +24,6 @@
 
     async function login() {
         try {
-            err.value = ""
             loading.value = true
             const data : Token = await request<Token>("/api/auth/login" , {
                 method : "POST",
@@ -43,7 +42,7 @@
 
             await me()
 
-            window.alert("登录成功")
+            showToast("登陆成功" , false)
             go("/")
         } catch (error) {
             let msg : string 
@@ -52,7 +51,7 @@
             else
                 msg = "未知错误"
             console.log(msg)
-            err.value = msg
+            showToast(msg , true)
             
             localStorage.removeItem("access_token")
             localStorage.removeItem("refresh_token")
@@ -78,7 +77,6 @@
             提交
         </button>
         <p v-if="loading">加载中</p>
-        <p v-else-if="err != ''">{{ err }}</p>
     </form>
 </template>
 

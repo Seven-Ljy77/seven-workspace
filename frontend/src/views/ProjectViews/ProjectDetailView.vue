@@ -4,6 +4,7 @@
     import { request } from '../../api/api.ts';
     import { type PublicDetailedProject } from '../../types/project';
     import Project from '../../components/Project.vue';
+    import { showToast } from '../../utils/toastTrigger.ts';
 
     const route = useRoute()
     const project = ref<PublicDetailedProject | null>(null)
@@ -31,6 +32,7 @@
 
             console.log(msg)
             err.value = msg
+            showToast(msg , true)
         } finally {
             loading.value = false
         }
