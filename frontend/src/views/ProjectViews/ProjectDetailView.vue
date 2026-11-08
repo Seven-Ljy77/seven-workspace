@@ -46,5 +46,4 @@
     <div v-else-if="project">
         <Project v-bind:project="project"/>
     </div>
-
 </template>

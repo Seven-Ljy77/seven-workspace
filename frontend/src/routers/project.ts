@@ -23,7 +23,7 @@ const routes = [
         component : ProjectCreateView
     },
     {
-        path : "/admin/projects/:id/edit",
+        path : "/admin/projects/:id",
         component : AdminProjectEditView
     },
     {

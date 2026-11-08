@@ -9,7 +9,7 @@
 </script>
 
 <template>
-    <h2><RouterLink to="/">{{ `项目标题：${project.title}` }}</RouterLink></h2>
+    <h2><RouterLink v-bind:to="`/admin/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
     <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
     <p v-if="'description' in project && project.description">{{ `项目描述：${project.description}` }}</p>
     <a v-if="'source_url' in project && project.source_url" v-bind:href="project.source_url">{{ `项目源码地址：${project.source_url}` }}</a>
