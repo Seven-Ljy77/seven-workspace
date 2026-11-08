@@ -25,5 +25,31 @@
             "password": "111",
             "is_admin": true
         }
+    ],
+    "projects": [
+        {
+            "title" : "Seven's Workspace",
+            "summary" : "用于展示个人项目和记录开发进度的网站。",
+            "description" : null,
+            "source_url" : null,
+            "demo_url" : null,
+            "is_completed" : false,
+            "progress_note" : null,
+            "is_public" : true
+        }
+    ],
+    "project_techtags": [
+        {
+            "project_id" : 1,
+            "techtag_id" : 1
+        },
+        {
+            "project_id" : 1,
+            "techtag_id" : 2
+        },
+        {
+            "project_id" : 1,
+            "techtag_id" : 3
+        }
     ]
 }

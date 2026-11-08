@@ -5,7 +5,7 @@ from sqlalchemy import inspect , text
 
 from app.database import engine , SessionLocal
 from app.models.auth_models import User
-from app.models.project_models import TechTag
+from app.models.project_models import TechTag , Project
 from app.security import hash_password
 
 inspector = inspect(engine)
@@ -63,8 +63,32 @@ def seed() :
                 hashed_password = hash_password(user["password"]),
                 is_admin = user["is_admin"]
             ))
+
+    projects = data["projects"]
+    with SessionLocal.begin() as db :
+        for project in projects :
+            db.add(Project(
+                title = project["title"],
+                summary = project["summary"],
+                description = project.get("description"),
+                source_url = project.get("source_url"),
+                demo_url = project.get("demo_url"),
+                is_completed = project["is_completed"],
+                progress_note = project.get("progress_note"),
+                is_public = project["is_public"]
+            ))
+
+    project_techtags = data["project_techtags"]
+    with SessionLocal.begin() as db :
+        for project_techtag in project_techtags :
+            db.execute(text(
+                "INSERT INTO public.project_techtags (project_id, techtag_id) "
+                "VALUES (:project_id, :techtag_id)"
+            ), {
+                "project_id" : project_techtag["project_id"],
+                "techtag_id" : project_techtag["techtag_id"]
+            })
     
-        
     print("导入种子数据成功 !")
 
     
