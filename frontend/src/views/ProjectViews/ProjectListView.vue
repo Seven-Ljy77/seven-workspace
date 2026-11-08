@@ -2,7 +2,7 @@
     import { onMounted , ref } from 'vue';
     import { type PublicProject } from '../../types/project';
     import { request } from '../../api/api.ts';
-    import Project from '../../components/Project.vue';
+    import ProjectList from '../../components/ProjectList.vue';
     import { showToast } from '../../utils/toastTrigger.ts';
     
     const publicProjectList = ref<PublicProject[]>([])
@@ -37,7 +37,7 @@
     <p v-else-if="publicProjectList.length == 0">暂无项目</p>
     <ol v-else>
         <li v-for="project in publicProjectList">
-            <Project v-bind:project="project"/>
+            <ProjectList v-bind:project="project"/>
         </li>
     </ol>
 </template>

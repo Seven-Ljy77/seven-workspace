@@ -3,7 +3,7 @@
     import { type PrivateProject } from '../../types/project';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
-    import AdminProject from '../../components/AdminProject.vue';
+    import AdminProjectList from '../../components/AdminProjectList.vue';
     
     const PrivateProjectList = ref<PrivateProject[]>([])
     const loading = ref<boolean>(false)
@@ -37,7 +37,7 @@
     <p v-else-if="PrivateProjectList.length == 0">暂无项目</p>
     <ol v-else>
         <li v-for="project in PrivateProjectList">
-            <AdminProject v-bind:project="project"/>
+            <AdminProjectList v-bind:project="project"/>
         </li>
     </ol>
 </template>

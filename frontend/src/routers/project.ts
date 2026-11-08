@@ -1,7 +1,7 @@
 import ProjectListView from "../views/ProjectViews/ProjectListView.vue";
 import ProjectDetailView from "../views/ProjectViews/ProjectDetailView.vue";
 import AdminProjectListView from "../views/ProjectViews/AdminProjectListView.vue";
-import ProjectCreateView from "../views/ProjectViews/ProjectCreateView.vue";
+import AdminProjectCreateView from "../views/ProjectViews/AdminProjectCreateView.vue";
 import AdminProjectEditView from "../views/ProjectViews/AdminProjectEditView.vue";
 import TechTagManageView from "../views/ProjectViews/TechTagManageView.vue";
 
@@ -20,7 +20,7 @@ const routes = [
     },
     {
         path : "/admin/projects/new",
-        component : ProjectCreateView
+        component : AdminProjectCreateView
     },
     {
         path : "/admin/projects/:id",

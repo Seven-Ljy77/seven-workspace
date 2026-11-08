@@ -1,7 +1,9 @@
+<!-- 用于管理员修改项目页 frontend\src\views\ProjectViews\AdminProjectEditView.vue 修改项目信息  -->
+
 <script setup lang="ts">
     import { type PrivateDetailedProject } from '../types/project';
     import { ref } from 'vue';
-    import TechTags from './TechTags.vue';
+    import TechTagPicker from './TechTagPicker.vue';
 
     const props = defineProps<{
         project : PrivateDetailedProject
@@ -97,7 +99,7 @@
 
         <div>
             <h3>项目技术栈标签</h3>
-            <TechTags
+            <TechTagPicker
                 v-bind:tags="project.project_techtags"
                 v-on:select="handleSelect"
             />

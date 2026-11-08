@@ -3,7 +3,7 @@
     import { useRoute } from 'vue-router';
     import { request } from '../../api/api.ts';
     import { type PublicDetailedProject } from '../../types/project';
-    import Project from '../../components/Project.vue';
+    import ProjectList from '../../components/ProjectList.vue';
     import { showToast } from '../../utils/toastTrigger.ts';
 
     const route = useRoute()
@@ -44,6 +44,6 @@
     <p v-if="loading">加载中</p>
     <p v-else-if="err != ``">{{ err }}</p>
     <div v-else-if="project">
-        <Project v-bind:project="project"/>
+        <ProjectList v-bind:project="project"/>
     </div>
 </template>
