@@ -9,7 +9,6 @@
 </script>
 
 <template>
-    <!-- <RouterLink v-bind:to="`/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink> -->
     <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
     <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
     <p v-if="'description' in project && project.description">{{ `项目描述：${project.description}` }}</p>
