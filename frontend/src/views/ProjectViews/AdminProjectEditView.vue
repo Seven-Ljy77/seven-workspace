@@ -2,7 +2,7 @@
     import { useRoute } from 'vue-router';
     import { ref , watch } from 'vue';
     import { type PrivateDetailedProject } from '../../types/project';
-    import AdminProject from '../../components/AdminProject.vue';
+    import AdminProjectEdit from '../../components/AdminProjectEdit.vue';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
 
@@ -37,6 +37,38 @@
             loading.value = false
         }
     }
+
+    async function saveEdit(draft : PrivateDetailedProject) {
+        try {
+            await request<null>(`/api/project/${project.value?.id}` , {
+                method : "PUT",
+                headers : {
+                    "content-type" : "application/json"
+                },
+                body : JSON.stringify({
+                    "title" : draft.title,
+                    "summary" : draft.summary,
+                    "description" : draft.description,
+                    "source_url" : draft.source_url,
+                    "demo_url" : draft.demo_url,
+                    "is_completed" : draft.is_completed,
+                    "is_public" : draft.is_public,
+                    "progress_note" : draft.progress_note,
+                    "techtags" : [...draft.project_techtags]
+                })
+            } , true)
+            showToast("修改成功" , false)
+        } catch (error) {
+            let msg : string
+            if (error instanceof Error)
+                msg = error.message
+            else
+                msg = "未知错误"
+
+            console.log(msg)
+            showToast(msg , true)
+        }
+    }
 </script>
 
 <template>
@@ -44,6 +76,9 @@
     <p v-if="loading">加载中</p>
     <p v-else-if="err != ``">{{ err }}</p>
     <div v-else-if="project">
-        <AdminProject v-bind:project="project"/>
+        <AdminProjectEdit
+            v-bind:project="project"
+            v-on:save="saveEdit"    
+        />
     </div>
 </template>
