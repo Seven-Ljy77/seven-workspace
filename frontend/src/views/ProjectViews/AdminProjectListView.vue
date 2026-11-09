@@ -4,6 +4,7 @@
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
     import AdminProjectList from '../../components/AdminProjectList.vue';
+    import { RouterLink } from 'vue-router';
     
     const PrivateProjectList = ref<PrivateProject[]>([])
     const loading = ref<boolean>(false)
@@ -32,6 +33,7 @@
 
 <template>
     <h1>项目列表</h1>
+    <RouterLink to="/admin/projects/new">新建项目</RouterLink>
     <p v-if="loading">加载中</p>
     <p v-else-if="err != ''">{{ err }}</p>
     <p v-else-if="PrivateProjectList.length == 0">暂无项目</p>
