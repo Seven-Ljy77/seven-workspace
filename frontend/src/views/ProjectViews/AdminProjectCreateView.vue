@@ -3,6 +3,9 @@
     import AdminProjectCreate from '../../components/AdminProjectCreate.vue';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
+    import { useRouter } from 'vue-router';
+
+    const router = useRouter()
 
     // 新建项目的类不需要 created_at 和 updated_at 两个字段
     async function createProject(draft : Omit<PrivateDetailedProject, 'id' | 'created_at' | 'updated_at'>) {
@@ -25,6 +28,7 @@
                 })
             } , true)
             showToast("创建项目成功" , false)
+            router.push("/admin/projects")
         } catch (error) {
             let msg : string
             if (error instanceof Error)

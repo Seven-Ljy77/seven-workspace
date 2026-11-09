@@ -2,9 +2,16 @@
 
 <script setup lang="ts">
     import { type PrivateDetailedProject } from '../types/project';
-    import { ref , computed } from 'vue';
+    import { ref , computed, useTemplateRef } from 'vue';
     import TechTagPicker from './TechTagPicker.vue';
-import { showToast } from '../utils/toastTrigger.ts';
+    import { showToast } from '../utils/toastTrigger.ts';
+    import { onMounted } from 'vue';
+
+
+    const titleInput = useTemplateRef<HTMLInputElement>("titleInput")
+    onMounted(() => {
+        titleInput.value?.focus()
+    })
 
     const emit = defineEmits<{
         create: [project : Omit<PrivateDetailedProject, 'id' | 'created_at' | 'updated_at'>]
@@ -56,7 +63,7 @@ import { showToast } from '../utils/toastTrigger.ts';
     <form v-on:submit.prevent="emitCreate()">
         <div>
             <h3>项目标题</h3>
-            <input v-model="title">
+            <input v-model="title" ref="titleInput">
         </div>
 
         <div>

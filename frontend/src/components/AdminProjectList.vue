@@ -8,6 +8,10 @@
     defineProps<{
         project : PrivateProject | PrivateDetailedProject
     }>()
+
+    const emit = defineEmits<{
+        delete : [payload : {id : number , title : string}]
+    }>()
 </script>
 
 <template>
@@ -22,4 +26,11 @@
     <p v-if="'updated_at' in project && project.updated_at">{{ `项目修改时间：${project.updated_at}` }}</p>
     <p v-if="'is_public' in project">{{ `项目公开状态：${project.is_public ? '公开' : '未公开'}` }}</p>
     <TechTag v-bind:techtags="project.project_techtags"/>
+    <button
+        type="button"
+        v-on:click="emit('delete' , {
+            id : project.id,
+            title : project.title
+        })"
+    >删除项目</button>
 </template>
