@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { onMounted , ref, useTemplateRef } from 'vue';
+    import { computed, onMounted , ref, useTemplateRef } from 'vue';
     import { type User } from '../types/main';
     import { request } from '../api/api';
     import { showToast } from '../utils/toastTrigger';
@@ -29,10 +29,10 @@ import currentUser from '../utils/authStatus';
     }
 
     const changeAdminStatusLoading = ref<boolean>(false)
-    async function changeAdminStatus(index : number , status : boolean) { // status  True : 修改为管理员  False : 修改为非管理员
+    async function changeAdminStatus(user_id : number , status : boolean) { // status  True : 修改为管理员  False : 修改为非管理员
         try {
             changeAdminStatusLoading.value = true
-            await request<null>(`/api/auth/users/${users.value[index].id}` , {
+            await request<null>(`/api/auth/users/${user_id}` , {
                 method : "PATCH",
                 headers : {
                     "content-type" : "application/json"
@@ -42,7 +42,9 @@ import currentUser from '../utils/authStatus';
                 })
             } , true)
             showToast("修改成功" , false)
-            users.value[index].is_admin = status
+            const user = users.value.find(item => item.id == user_id)
+            if(user)
+                user.is_admin = status
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
             showToast(msg , true)
@@ -72,9 +74,15 @@ import currentUser from '../utils/authStatus';
     }
 
     const deleteUserDialog = useTemplateRef<HTMLDialogElement>("deleteUserDialog")
-    const userToBeDeletedIndex = ref<number>(0)
-    function openDeleteUserDialog(index : number) {
-        userToBeDeletedIndex.value = index
+    const userToBeDeletedID = ref<number>(0)
+    const userToBeDeleted = computed(() => {
+        const user = users.value.find(item => item.id == userToBeDeletedID.value)
+        if (user)
+            return user
+        return null
+    })
+    function openDeleteUserDialog(user_id : number) {
+        userToBeDeletedID.value = user_id
         deleteUserDialog.value?.showModal()
     }
     function closeDeleteUserDialog() {
@@ -86,38 +94,39 @@ import currentUser from '../utils/authStatus';
 <template>
     <p v-if="usersLoading">加载中</p>
     <p v-else-if="err != ''">{{ err }}</p>
+    <p v-else-if="users.length === 0">暂无用户</p>
     <ol v-else>
-        <li v-for="(user, index) in users">
+        <li v-for="user in users" :key="user.id">
             <p>用户编号：{{ user.id }}</p>
             <p>用户名字：{{ user.username }}</p>
             <div>
                 <p>用户身份：</p>
                 <button
-                    @click="changeAdminStatus(index , true)"
-                    :disabled="users[index].is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
+                    @click="changeAdminStatus(user.id , true)"
+                    :disabled="user.is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
                 >管理员</button>
                 <button
-                    @click="changeAdminStatus(index , false)"
-                    :disabled="!users[index].is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
+                    @click="changeAdminStatus(user.id , false)"
+                    :disabled="!user.is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
                 >非管理员</button>
             </div>
             <p>用户创建时间：{{ user.created_at }}</p>
             <button
-                :disabled="users[index].id == currentUser?.id"
-                @click="openDeleteUserDialog(index)"
+                :disabled="user.id == currentUser?.id"
+                @click="openDeleteUserDialog(user.id)"
             >删除用户</button>
         </li>
     </ol>
 
     <dialog ref="deleteUserDialog">
-        <div v-if="users[userToBeDeletedIndex]">
+        <div v-if="userToBeDeleted">
             <h2>是否确认删除用户</h2>
-            <p>用户编号：{{ users[userToBeDeletedIndex].id }}</p>
-            <p>用户名字：{{ users[userToBeDeletedIndex].username }}</p>
-            <p>用户身份：{{ users[userToBeDeletedIndex].is_admin ? "管理员" : "非管理员" }}</p>
-            <p>用户创建时间：{{ users[userToBeDeletedIndex].created_at }}</p>
+            <p>用户编号：{{ userToBeDeleted.id }}</p>
+            <p>用户名字：{{ userToBeDeleted.username }}</p>
+            <p>用户身份：{{ userToBeDeleted.is_admin ? "管理员" : "非管理员" }}</p>
+            <p>用户创建时间：{{ userToBeDeleted.created_at }}</p>
 
-            <button @click="deleteUser(users[userToBeDeletedIndex].id)" :disabled="deleteUserLoading">确认</button>
+            <button @click="deleteUser(userToBeDeleted.id)" :disabled="deleteUserLoading">确认</button>
             <button @click="closeDeleteUserDialog()">取消</button>
         </div>
     </dialog>
