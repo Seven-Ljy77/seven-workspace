@@ -63,7 +63,44 @@
 </template>
 
 <style lang="css" scoped>
-    .tag-selected {
-        box-shadow: 0 0 10px #409eff, 0 0 20px #409eff;
+    div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+    }
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border-radius: 999px;
+        min-height: 2.2rem;
+        font-size: .875rem;
+    }
+    button:hover {
+        background: #edf5ff;
+    }
+    button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    button.tag-selected {
+        background: #dbeafe;
+        color: #174b87;
+        border-color: #93b5de;
+    }
+    p {
+        margin: 0;
+        color: var(--muted);
     }
 </style>

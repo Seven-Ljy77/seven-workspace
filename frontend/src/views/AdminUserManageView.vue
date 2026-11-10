@@ -92,9 +92,9 @@ import currentUser from '../utils/authStatus';
 </script>
 
 <template>
-    <p v-if="usersLoading">加载中</p>
-    <p v-else-if="err != ''">{{ err }}</p>
-    <p v-else-if="users.length === 0">暂无用户</p>
+    <p class="page-state" v-if="usersLoading">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
+    <p class="page-state" v-else-if="users.length === 0">暂无用户</p>
     <ol v-else>
         <li v-for="user in users" :key="user.id">
             <p>用户编号：{{ user.id }}</p>
@@ -111,7 +111,7 @@ import currentUser from '../utils/authStatus';
                 >非管理员</button>
             </div>
             <p>用户创建时间：{{ user.created_at }}</p>
-            <button
+            <button class="danger"
                 :disabled="user.id == currentUser?.id"
                 @click="openDeleteUserDialog(user.id)"
             >删除用户</button>
@@ -126,8 +126,106 @@ import currentUser from '../utils/authStatus';
             <p>用户身份：{{ userToBeDeleted.is_admin ? "管理员" : "非管理员" }}</p>
             <p>用户创建时间：{{ userToBeDeleted.created_at }}</p>
 
-            <button @click="deleteUser(userToBeDeleted.id)" :disabled="deleteUserLoading">确认</button>
+            <button class="danger" @click="deleteUser(userToBeDeleted.id)" :disabled="deleteUserLoading">确认</button>
             <button @click="closeDeleteUserDialog()">取消</button>
         </div>
     </dialog>
 </template>
+
+<style lang="css" scoped>
+    ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        gap: 1rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    li {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        min-width: 0;
+        padding: clamp(1rem, 3vw, 1.5rem);
+    }
+    .page-state {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        padding: 1rem 1.25rem;
+        color: var(--muted);
+    }
+    .page-error {
+        color: #a22235;
+    }
+    dialog {
+        box-sizing: border-box;
+        width: min(28rem, calc(100% - 2rem));
+        padding: clamp(1rem, 4vw, 1.65rem);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+        background: #13243b88;
+    }
+    dialog p {
+        margin: 0 0 .85rem;
+    }
+    dialog button {
+        margin: .45rem .35rem 0 0;
+    }
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+    button.danger {
+        color: #a22235;
+        background: #fff2f3;
+        border-color: #efc3ca;
+    }
+    button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
+    }
+    li p {
+        margin: .35rem 0;
+    }
+    li div button {
+        margin: 0 .35rem .35rem 0;
+    }
+    li > button {
+        margin-top: .65rem;
+    }
+    dialog h2 {
+        margin: 0 0 .85rem;
+        font-size: 1.25rem;
+    }
+</style>

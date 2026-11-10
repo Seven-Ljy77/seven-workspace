@@ -102,64 +102,90 @@
 </template>
 
 <style lang="css" scoped>
-    /* App.vue 头部导航栏 */
-    header  {
-        padding: 10px;
+    header, main, footer {
+        --ink: #162940;
+        --muted: #51677e;
+        --accent: #215da6;
+        --line: #d9e5f1;
+        font-family: system-ui, "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        line-height: 1.6;
+    }
+    header {
         display: flex;
-        flex-direction: row;
         align-items: center;
-        align-content: stretch;
-        background-color: rgb(224, 241, 255);
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .65rem 1.5rem;
+        padding: .85rem max(1rem, calc((100% - 72rem) / 2));
+        border-bottom: 1px solid var(--line);
+        background: #fff;
     }
-
     .website-name {
-        flex: 1;
-        color: black;
+        color: var(--ink);
+        font-size: 1.2rem;
+        font-weight: 750;
         text-decoration: none;
+        overflow-wrap: anywhere;
     }
-
-    .website-name > span {
-        color: red;
-        font-weight: 500;
-        font-size: 2rem;
-    }
-
     .link-section {
         display: flex;
-        flex-direction: row;
-        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .25rem;
+        min-width: 0;
     }
-
     .link {
-        display: block;
-        font-size: 1.5rem;
-        line-height: 1.5;
-        color: black;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
         text-decoration: none;
-        padding: 0.25rem 0.5rem;
-        margin: 0px 10px;
-
-        border: none;
-        background-color: transparent;
-        font-family: inherit;
         cursor: pointer;
+        background: transparent;
+        border-color: transparent;
+        max-width: 100%;
+        overflow-wrap: anywhere;
     }
-
-    /* App.vue 底部页脚 */
+    .link:hover:not(:disabled), a.link.router-link-active {
+        background: #eaf3ff;
+        color: var(--accent);
+    }
+    .link:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+    .link:focus-visible, .website-name:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    main {
+        min-width: 0;
+        padding: clamp(1.5rem, 5vw, 3.5rem) max(1rem, calc((100% - 72rem) / 2));
+        background: #f4f8fc;
+        overflow-wrap: anywhere;
+    }
     footer {
-        padding: 10px;
         display: flex;
         flex-wrap: wrap;
-        flex-direction: row;
-        background-color: rgb(224, 241, 255);
+        gap: .25rem 1.5rem;
+        padding: 1rem max(1rem, calc((100% - 72rem) / 2));
+        background: #fff;
+        border-top: 1px solid var(--line);
+        font-size: .875rem;
+        color: var(--muted);
     }
-
     footer > p {
-        display: block;
-        margin: 10px;
-    }
-
-    main {
-        margin: 10px
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 </style>

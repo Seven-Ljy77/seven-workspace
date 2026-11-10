@@ -21,7 +21,7 @@
 
 <style lang="css" scoped>
     .toast-section {
-        box-sizing: border-box;
+            box-sizing: border-box;
         width: max-content;
         max-width: min(420px, calc(100vw - 32px));
         margin: 0;
@@ -36,13 +36,13 @@
         color: #fff;
 
         background-color: v-bind(backgoundColor);
-        /* background-color: #B91C1C; */
 
         border-radius: 8px;
         box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
 
         position: fixed;
-        top: 8vh;
+        z-index: 10;
+        top: 12vh;
         left: 50%;
         transform: translateX(-50%);
     }

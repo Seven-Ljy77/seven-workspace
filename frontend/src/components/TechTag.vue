@@ -21,18 +21,24 @@
 </template>
 
 <style lang="css" scoped>
+    p {
+        margin: .4rem 0;
+        color: var(--muted);
+        font-size: .875rem;
+    }
     .tag-section {
         display: flex;
-        flex-direction: row;
+        flex-wrap: wrap;
+        gap: .4rem;
     }
-
     .tag {
-        font-size: 0.9rem;
-        display: block;
-        border-radius: 12px;
-        padding: 5px;
-        background-color: rgb(150, 203, 253);
-        text-align: center;
-        margin: 3px;
+        margin: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: .2rem .65rem;
+        border: 1px solid #d3e3f6;
+        border-radius: 999px;
+        background: #edf5ff;
+        color: #25486e;
     }
 </style>

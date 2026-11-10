@@ -74,10 +74,10 @@
 
 <template>
     <h1>项目列表</h1>
-    <RouterLink to="/admin/projects/new">新建项目</RouterLink>
-    <p v-if="loading">加载中</p>
-    <p v-else-if="err != ''">{{ err }}</p>
-    <p v-else-if="PrivateProjectList.length == 0">暂无项目</p>
+    <RouterLink class="create-link" to="/admin/projects/new">新建项目</RouterLink>
+    <p class="page-state" v-if="loading">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
+    <p class="page-state" v-else-if="PrivateProjectList.length == 0">暂无项目</p>
     <ol v-else>
         <li v-for="project in PrivateProjectList">
             <AdminProjectList
@@ -91,6 +91,123 @@
         <p>确定要删除这个项目吗？</p>
         <p>项目名称：{{ deletedProjectTitle }}</p>
         <button type="button" v-on:click="cancleDeleteProject()" v-bind:disabled="deleteLoading">取消</button>
-        <button type="button" v-on:click="deleteProject(deletedProjectId)" v-bind:disabled="deleteLoading">确认删除</button>
+        <button class="danger" type="button" v-on:click="deleteProject(deletedProjectId)" v-bind:disabled="deleteLoading">确认删除</button>
     </dialog>
 </template>
+
+<style lang="css" scoped>
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
+    .create-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+    .create-link:hover {
+        background: #16487f;
+    }
+    .create-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        gap: 1rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    li {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        min-width: 0;
+        padding: clamp(1rem, 3vw, 1.5rem);
+    }
+    .page-state {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        padding: 1rem 1.25rem;
+        color: var(--muted);
+    }
+    .page-error {
+        color: #a22235;
+    }
+    dialog {
+        box-sizing: border-box;
+        width: min(28rem, calc(100% - 2rem));
+        padding: clamp(1rem, 4vw, 1.65rem);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+        background: #13243b88;
+    }
+    dialog p {
+        margin: 0 0 .85rem;
+    }
+    dialog button {
+        margin: .45rem .35rem 0 0;
+    }
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+    button.danger {
+        color: #a22235;
+        background: #fff2f3;
+        border-color: #efc3ca;
+    }
+    button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
+    }
+</style>

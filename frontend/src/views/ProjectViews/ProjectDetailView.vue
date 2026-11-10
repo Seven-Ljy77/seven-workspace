@@ -41,9 +41,37 @@
 
 <template>
     <h1>项目详情</h1>
-    <p v-if="loading">加载中</p>
-    <p v-else-if="err != ``">{{ err }}</p>
-    <div v-else-if="project">
+    <p class="page-state" v-if="loading">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ``">{{ err }}</p>
+    <div class="project-detail" v-else-if="project">
         <ProjectList v-bind:project="project"/>
     </div>
 </template>
+
+<style lang="css" scoped>
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
+    .project-detail {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        max-width: 54rem;
+        padding: clamp(1rem, 4vw, 2rem);
+    }
+    .page-state {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        padding: 1rem 1.25rem;
+        color: var(--muted);
+    }
+    .page-error {
+        color: #a22235;
+    }
+</style>

@@ -32,10 +32,10 @@
 
 <template>
     <h1>项目列表</h1>
-    <p v-if="loading">加载中</p>
-    <p v-else-if="err != ''">{{ err }}</p>
-    <p v-else-if="publicProjectList.length == 0">暂无项目</p>
-    <div v-else>
+    <p class="page-state" v-if="loading">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
+    <p class="page-state" v-else-if="publicProjectList.length == 0">暂无项目</p>
+    <div class="project-grid" v-else>
         <div v-for="project in publicProjectList" class="project">
             <ProjectList v-bind:project="project"/>
         </div>
@@ -43,10 +43,34 @@
 </template>
 
 <style lang="css" scoped>
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
+    .project-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+        gap: 1rem;
+    }
     .project {
-        background-color: rgb(200, 224, 246);
-        margin: 10px;
-        padding: 10px;
-        border-radius: 30px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        min-width: 0;
+        padding: clamp(1rem, 3vw, 1.5rem);
+    }
+    .page-state {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        padding: 1rem 1.25rem;
+        color: var(--muted);
+    }
+    .page-error {
+        color: #a22235;
     }
 </style>

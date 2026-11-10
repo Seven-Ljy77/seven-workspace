@@ -55,7 +55,7 @@
         <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput" autocomplete="username">
         <input class="register-input" placeholder="请输入密码" v-model="password" type="password" autocomplete="new-password">
         <input class="register-input" placeholder="请再次输入密码" v-model="password_again" type="password" autocomplete="new-password">
-        <p v-if="password_again && password != password_again">两次密码输入不一致 !</p>
+        <p class="field-error" v-if="password_again && password != password_again">两次密码输入不一致 !</p>
         <button
             type="submit"
             class="register-button"
@@ -68,27 +68,71 @@
 </template>
 
 <style lang="css" scoped>
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+        text-align: center;
+    }
     .register-section {
-        display: flex;
-        flex-direction: column;
-        background-color: rgb(235, 253, 252);
-        align-items: center;
-        margin: auto;
-        min-height: 50%;
-        max-width: 50%;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        display: grid;
+        gap: .9rem;
+        max-width: 24rem;
+        margin: 0 auto;
+        padding: clamp(1rem, 5vw, 2rem);
     }
-
     .register-input {
-        margin: 10px;
-        height: 30px;
-        width: 200px;
-        padding: 0;
-        font-size: 1.2rem;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: .7rem .8rem;
+        border: 1px solid #becddc;
+        border-radius: 8px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
     }
-
     .register-button {
-        margin: 10px;
-        height: 30px;
-        width: 200px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+    .register-button:hover:not(:disabled) {
+        background: #16487f;
+    }
+    .register-button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+    .register-input:focus-visible, .register-button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    p {
+        margin: 0;
+        font-size: .9rem;
+        color: var(--muted);
+    }
+    .field-error {
+        color: #a22235;
     }
 </style>

@@ -48,3 +48,12 @@
         v-on:create="createProject"    
     />
 </template>
+
+<style lang="css" scoped>
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
+</style>

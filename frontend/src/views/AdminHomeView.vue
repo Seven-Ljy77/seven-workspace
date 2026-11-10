@@ -10,29 +10,42 @@
 </template>
 
 <style lang="css" scoped>
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
     .link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 8rem;
-        padding: 0.65rem 1rem;
-    
-        border: 1px solid #b9d7ee;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
         border-radius: 8px;
-        background-color: #eef7ff;
-        color: #17466a;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
         font-weight: 600;
         text-decoration: none;
-
-        margin: 10px;
+        cursor: pointer;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        margin: 0 .65rem .65rem 0;
+        min-width: 8.5rem;
+        min-height: 4rem;
+        color: var(--accent);
     }
-    
     .link:hover {
-        background-color: #dcefff;
+        background: #eaf3ff;
+        border-color: #a9c4e4;
     }
-    
     .link:focus-visible {
-        outline: 2px solid #2563eb;
+        outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
 </style>
