@@ -1,0 +1,17 @@
+www.desktop-pet.cn {
+    @api path /api /api/*
+    handle @api {
+        reverse_proxy backend:8000
+    }
+
+    handle {
+        root * /dist
+        try_files {path} /index.html
+        file_server
+    }
+
+    log {
+        output stdout
+        format console
+    }
+}
