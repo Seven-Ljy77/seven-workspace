@@ -216,3 +216,27 @@ def get_users(
     return db.execute(
         select(User)
     ).scalars().all()
+
+@router.delete(
+    "/users/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_user(
+    user_id : int,
+    current_user : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    user = db.execute(
+        select(User).where(User.id == user_id)
+    ).scalar_one_or_none()
+
+    if user is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="User Not Found")
+
+    if user.id == current_user.id :
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN , detail="Could Not Delete Yourself")
+
+    db.delete(user)
+    db.commit()
+
+    return
