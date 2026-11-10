@@ -42,7 +42,7 @@
 
             await me()
 
-            showToast("登陆成功" , false)
+            showToast("登录成功" , false)
             go("/")
         } catch (error) {
             let msg : string 

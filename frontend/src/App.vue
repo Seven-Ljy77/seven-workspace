@@ -29,7 +29,7 @@
             const token_type = localStorage.getItem("token_type")
 
             if (!access_token || !refresh_token || !token_type)
-                throw new Error("登陆状态失效，退出登录失败")
+                throw new Error("登录状态失效，退出登录失败")
             
             await request<null>("/api/auth/logout" , {
                 method : "POST",
