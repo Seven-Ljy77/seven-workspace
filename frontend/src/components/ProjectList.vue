@@ -13,9 +13,9 @@
 </script>
 
 <template>
-    <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
-    <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
-    <p v-if="'description' in project && project.description">{{ `项目描述：${project.description}` }}</p>
+    <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
+    <p v-if="project.summary">{{ `简介：${project.summary}` }}</p>
+    <p v-if="'description' in project && project.description">{{ `详细描述：${project.description}` }}</p>
     <a v-if="'source_url' in project && project.source_url" v-bind:href="project.source_url">{{ `项目源码地址：${project.source_url}` }}</a>
     <a v-if="'demo_url' in project && project.demo_url" v-bind:href="project.demo_url">{{ `项目演示地址：${project.demo_url}` }}</a>
     <p>{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>

@@ -35,9 +35,18 @@
     <p v-if="loading">加载中</p>
     <p v-else-if="err != ''">{{ err }}</p>
     <p v-else-if="publicProjectList.length == 0">暂无项目</p>
-    <ol v-else>
-        <li v-for="project in publicProjectList">
+    <div v-else>
+        <div v-for="project in publicProjectList" class="project">
             <ProjectList v-bind:project="project"/>
-        </li>
-    </ol>
+        </div>
+    </div>
 </template>
+
+<style lang="css" scoped>
+    .project {
+        background-color: rgb(200, 224, 246);
+        margin: 10px;
+        padding: 10px;
+        border-radius: 30px;
+    }
+</style>
