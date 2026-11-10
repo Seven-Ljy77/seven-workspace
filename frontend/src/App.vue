@@ -5,11 +5,12 @@
     import { request } from './api/api';
     import Toast from './components/Toast.vue';
     import { showToast, toastInfo } from './utils/toastTrigger.ts';
+    import { me } from './utils/me.ts';
 
     const router = useRouter()
 
-    onMounted(() => {
-        const str = localStorage.getItem("User")
+    onMounted(async() => {
+        let str = localStorage.getItem("User")
         if (str == null)
             currentUser.value = null
         else {
@@ -17,6 +18,18 @@
                 currentUser.value = JSON.parse(str) 
             } catch (error) {
                 currentUser.value = null
+                return
+            }
+            // ↑↑↑ 如果本地没有 User 存储或无效，直接认为未登录
+            // 如果本地有有效 User , 再检验是否过期
+            try {
+                await me()
+                str = localStorage.getItem("User")
+                if (str == null)
+                    throw new Error("Invalid User")
+                currentUser.value = JSON.parse(str)
+            } catch (error) {
+                currentUser.value = null   
             }
         }
     })
