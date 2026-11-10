@@ -99,13 +99,15 @@ import currentUser from '../utils/authStatus';
         <li v-for="user in users" :key="user.id">
             <p>用户编号：{{ user.id }}</p>
             <p>用户名字：{{ user.username }}</p>
-            <div>
+            <div class="status-controls">
                 <p>用户身份：</p>
                 <button
+                    :class="{ 'status-selected': user.is_admin }"
                     @click="changeAdminStatus(user.id , true)"
                     :disabled="user.is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
                 >管理员</button>
                 <button
+                    :class="{ 'status-selected': !user.is_admin }"
                     @click="changeAdminStatus(user.id , false)"
                     :disabled="!user.is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
                 >非管理员</button>
@@ -218,8 +220,15 @@ import currentUser from '../utils/authStatus';
     li p {
         margin: .35rem 0;
     }
-    li div button {
-        margin: 0 .35rem .35rem 0;
+    .status-controls > button {
+        margin: 0 .35rem .25rem 0;
+    }
+    .status-controls > .status-selected {
+        background: #dbeafe;
+        color: #174b87;
+        border-color: #93b5de;
+        opacity: 1;
+        cursor: default;
     }
     li > button {
         margin-top: .65rem;
