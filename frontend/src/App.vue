@@ -1,10 +1,12 @@
 <script setup lang="ts">
-    import { RouterView , RouterLink } from 'vue-router';
+    import { RouterView , RouterLink , useRouter } from 'vue-router';
     import currentUser from './utils/authStatus';
     import { onMounted, ref } from 'vue';
     import { request } from './api/api';
     import Toast from './components/Toast.vue';
     import { showToast, toastInfo } from './utils/toastTrigger.ts';
+
+    const router = useRouter()
 
     onMounted(() => {
         const str = localStorage.getItem("User")
@@ -42,6 +44,7 @@
             } , true)
 
             showToast("退出登录成功" , false)
+            router.push("/")
         } catch (error) {
             if (error instanceof Error)
                 showToast(error.message , true)
