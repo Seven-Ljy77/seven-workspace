@@ -1,3 +1,6 @@
+import router from "../routers/main"
+import currentUser from "../utils/authStatus"
+
 export const server_url = "http://127.0.0.1:8000"
 
 type ErrorResponse = {
@@ -74,6 +77,13 @@ async function refresh() {
         localStorage.setItem("token_type" , data.token_type)
         return true
     } catch (error) {
+        localStorage.removeItem("access_token")
+        localStorage.removeItem("refresh_token")
+        localStorage.removeItem("token_type")
+        localStorage.removeItem("User")
+        currentUser.value = null
+        await router.push("/")
+
         throw new Error('登录状态失效，请先登录')
     }
 }
