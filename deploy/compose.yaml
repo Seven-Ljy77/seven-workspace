@@ -27,8 +27,16 @@ services:
       - caddy_data:/data
       - caddy_config:/config
       - ../frontend/dist:/dist:ro
+    networks:
+      - default
+      - desktop-pet
 
 volumes:
   pgdata:
   caddy_data:
   caddy_config:
+
+networks:
+  desktop-pet:
+    external: true
+    name: desktop-pet_default
