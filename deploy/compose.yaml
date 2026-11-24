@@ -30,6 +30,7 @@ services:
     networks:
       - default
       - desktop-pet
+      - to-do-list-multi-platform
 
 volumes:
   pgdata:
@@ -40,3 +41,6 @@ networks:
   desktop-pet:
     external: true
     name: desktop-pet_default
+  to-do-list-multi-platform:
+    external: true
+    name: to-do-list-multi-platform_default

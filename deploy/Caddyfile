@@ -16,6 +16,15 @@ www.desktop-pet.cn {
     }
 }
 
+todo.desktop-pet.cn {
+    reverse_proxy todo-backend:8000
+
+    log {
+        output stdout
+        format console
+    }
+}
+
 api.desktop-pet.cn {
     encode zstd gzip
 
