@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import BackButton from "../components/BackButton.vue";
     import { computed, onMounted , ref, useTemplateRef } from 'vue';
     import { type User } from '../types/main';
     import { request } from '../api/api';
@@ -92,6 +93,10 @@
 </script>
 
 <template>
+    <div class="page-heading">
+        <h1>用户管理</h1>
+        <BackButton />
+    </div>
     <p class="page-state" v-if="usersLoading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="users.length === 0">暂无用户</p>
@@ -135,6 +140,25 @@
 </template>
 
 <style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    h1 {
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
+
     ol {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));

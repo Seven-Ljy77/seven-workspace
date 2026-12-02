@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import BackButton from "../../components/BackButton.vue";
     import { onMounted , ref } from 'vue';
     import { type PublicProject } from '../../types/project';
     import { request } from '../../api/api.ts';
@@ -31,7 +32,10 @@
 </script>
 
 <template>
-    <h1>项目列表</h1>
+    <div class="page-heading">
+        <h1>项目列表</h1>
+        <BackButton />
+    </div>
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="publicProjectList.length == 0">暂无项目</p>
@@ -43,6 +47,19 @@
 </template>
 
 <style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
     h1 {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);

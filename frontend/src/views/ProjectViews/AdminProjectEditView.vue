@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import BackButton from "../../components/BackButton.vue";
     import { useRoute } from 'vue-router';
     import { ref , watch } from 'vue';
     import { type PrivateDetailedProject } from '../../types/project';
@@ -72,7 +73,10 @@
 </script>
 
 <template>
-    <h1>项目详情</h1>
+    <div class="page-heading">
+        <h1>项目详情</h1>
+        <BackButton />
+    </div>
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ``">{{ err }}</p>
     <div v-else-if="project">
@@ -84,6 +88,19 @@
 </template>
 
 <style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
     h1 {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);

@@ -1,13 +1,30 @@
 <script setup lang="ts">
+    import BackButton from "../components/BackButton.vue";
     import { RouterLink } from 'vue-router';
 </script>
 
 <template>
-    <h1>当前路径暂无内容</h1>
+    <div class="page-heading">
+        <h1>当前路径暂无内容</h1>
+        <BackButton />
+    </div>
     <RouterLink to="/">回到首页</RouterLink>
 </template>
 
 <style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
     h1 {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import BackButton from "../components/BackButton.vue";
     import { ref , onMounted, useTemplateRef } from 'vue';
     import { request } from '../api/api';
     import { useRouter } from 'vue-router';
@@ -50,7 +51,10 @@
 </script>
 
 <template>
-    <h1>注册</h1>
+    <div class="page-heading">
+        <h1>注册</h1>
+        <BackButton />
+    </div>
     <form class="register-section" v-on:submit.prevent="register()">
         <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput" autocomplete="username">
         <input class="register-input" placeholder="请输入密码" v-model="password" type="password" autocomplete="new-password">
@@ -68,6 +72,19 @@
 </template>
 
 <style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
     h1 {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);

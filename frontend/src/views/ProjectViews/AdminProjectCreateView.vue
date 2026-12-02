@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import BackButton from "../../components/BackButton.vue";
     import { type PrivateDetailedProject } from '../../types/project';
     import AdminProjectCreate from '../../components/AdminProjectCreate.vue';
     import { request } from '../../api/api.ts';
@@ -43,13 +44,29 @@
 </script>
 
 <template>
-    <h1>新建项目</h1>
+    <div class="page-heading">
+        <h1>新建项目</h1>
+        <BackButton />
+    </div>
     <AdminProjectCreate
         v-on:create="createProject"    
     />
 </template>
 
 <style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
     h1 {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
