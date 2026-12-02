@@ -85,7 +85,13 @@
             <RouterLink class="link" to="/register" v-if="currentUser == null">注册</RouterLink>
             <RouterLink class="link" to="/" v-if="currentUser != null">你好，{{ currentUser.username }}</RouterLink>
             <RouterLink class="link" to="/admin" v-if="currentUser != null && currentUser.is_admin">后台管理</RouterLink>
-            <button class="link" type="button" v-if="currentUser != null" v-on:click="logout()" v-bind:disabled="logoutLoading">退出登录</button>
+            <button
+                class="link"
+                type="button"
+                v-if="currentUser != null"
+                v-on:click="logout()"
+                v-bind:disabled="logoutLoading"
+            >退出登录</button>
         </div>
     </header>
 
