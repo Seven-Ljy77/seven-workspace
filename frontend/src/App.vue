@@ -24,10 +24,6 @@
             // 如果本地有有效 User , 再检验是否过期
             try {
                 await me()
-                str = localStorage.getItem("User")
-                if (str == null)
-                    throw new Error("Invalid User")
-                currentUser.value = JSON.parse(str)
             } catch (error) {
                 currentUser.value = null
             }
