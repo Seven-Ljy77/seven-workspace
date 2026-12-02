@@ -29,7 +29,7 @@
                     throw new Error("Invalid User")
                 currentUser.value = JSON.parse(str)
             } catch (error) {
-                currentUser.value = null   
+                currentUser.value = null
             }
         }
     })
@@ -57,7 +57,6 @@
             } , true)
 
             showToast("退出登录成功" , false)
-            router.push("/")
         } catch (error) {
             if (error instanceof Error)
                 showToast(error.message , true)

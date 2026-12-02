@@ -54,7 +54,6 @@
             showToast(msg , true)
             
             clearAuth()
-            await router.push("/")
         } finally {
             loading.value = false
         }

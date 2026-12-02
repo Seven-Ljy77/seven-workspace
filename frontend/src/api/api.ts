@@ -13,8 +13,11 @@ export async function request<T>(path : string , options : RequestInit = {} , au
     if (auth) {
         const accessToken = localStorage.getItem('access_token')
         const tokenType = localStorage.getItem('token_type')
-        if (!accessToken || !tokenType)
-            throw new Error('登录状态失效，请先登录')
+        if (!accessToken || !tokenType) {
+            clearAuth()
+            await router.push("/")
+            throw new Error("登录状态失效，请先登录")
+        }
 
         headers.set('Authorization', `${tokenType} ${accessToken}`)
     }
@@ -60,8 +63,11 @@ type RefreshResponseToken = {
 async function refresh() {
     const refresh_token = localStorage.getItem("refresh_token")
     
-    if (!refresh_token)
-        throw new Error('登录状态失效，请先登录')
+    if (!refresh_token) {
+        clearAuth()
+        await router.push("/")
+        throw new Error("登录状态失效，请先登录")
+    }
 
     try {
         const data : RefreshResponseToken = await request<RefreshResponseToken>("/api/auth/refresh" , {
