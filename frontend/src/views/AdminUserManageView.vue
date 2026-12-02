@@ -3,7 +3,7 @@
     import { type User } from '../types/main';
     import { request } from '../api/api';
     import { showToast } from '../utils/toastTrigger';
-import currentUser from '../utils/authStatus';
+    import currentUser from '../utils/authStatus';
 
     const users = ref<User[]>([])
     const usersLoading = ref<boolean>(false)
