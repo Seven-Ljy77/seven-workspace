@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import BackButton from "../components/BackButton.vue";
     import { ref , onMounted, useTemplateRef } from 'vue';
     import { useRouter } from 'vue-router';
     import { request } from '../api/api';
