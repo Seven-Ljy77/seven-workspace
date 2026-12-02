@@ -4,7 +4,7 @@
     import { request } from '../api/api';
     import { type Token } from '../types/main';
     import { me } from '../utils/me';
-    import currentUser from '../utils/authStatus';
+    import { clearAuth } from '../utils/authStatus';
     import { showToast } from '../utils/toastTrigger';
 
     const router = useRouter()
@@ -53,11 +53,8 @@
             console.log(msg)
             showToast(msg , true)
             
-            localStorage.removeItem("access_token")
-            localStorage.removeItem("refresh_token")
-            localStorage.removeItem("token_type")
-            localStorage.removeItem("User")
-            currentUser.value = null
+            clearAuth()
+            await router.push("/")
         } finally {
             loading.value = false
         }

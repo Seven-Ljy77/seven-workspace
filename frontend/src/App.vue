@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { RouterView , RouterLink , useRouter } from 'vue-router';
-    import currentUser from './utils/authStatus';
+    import currentUser, { clearAuth } from './utils/authStatus';
     import { onMounted, ref } from 'vue';
     import { request } from './api/api';
     import Toast from './components/Toast.vue';
@@ -65,11 +65,8 @@
                 showToast("未知错误" , true)
         } finally {
             logoutLoading.value = false
-            localStorage.removeItem("access_token")
-            localStorage.removeItem("refresh_token")
-            localStorage.removeItem("token_type")
-            localStorage.removeItem("User")
-            currentUser.value = null
+            clearAuth();
+            await router.push("/")
         }
     }   
 </script>
