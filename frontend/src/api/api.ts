@@ -1,7 +1,7 @@
 import router from "../routers/main"
 import { clearAuth } from "../utils/authStatus"
 
-export const server_url = ""
+export const server_url = "http://127.0.0.1:8000"
 
 type ErrorResponse = {
     detail : string
