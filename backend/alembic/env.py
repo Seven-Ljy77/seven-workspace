@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 from app.database import Base
 from app.models.auth_models import User , RefreshToken
 from app.models.project_models import Project , TechTag , Project_TechTag
+from app.models.note_models import Note , NotePic
+from app.models.essay_models import Essay , EssayPic
 
 backend_dir = Path(__file__).resolve().parent.parent
 load_dotenv(backend_dir / ".env")
