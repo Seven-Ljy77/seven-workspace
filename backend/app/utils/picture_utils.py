@@ -56,7 +56,7 @@ allowed_formats = {
 def check_image_format(picture : UploadFile) -> str :
 
     """
-    该函数通过 Pillow 库 (即 PIL 导入) 校验文件格式以及是否损坏，返回得到的文件格式
+    该函数通过 Pillow 库 (即 PIL 导入) 校验文件格式以及是否损坏，返回得到的文件后缀
     """
 
     try:

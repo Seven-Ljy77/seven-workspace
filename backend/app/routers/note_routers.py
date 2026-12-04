@@ -1,12 +1,9 @@
-import shutil
-from PIL import Image, UnidentifiedImageError
 from uuid import uuid4
 from pathlib import Path
 from urllib.parse import urlsplit
 from fastapi import APIRouter , Depends , HTTPException , status , Form , File , UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from datetime import datetime , timezone
 
 from app.database import get_db
 from app.models.auth_models import User
@@ -297,12 +294,26 @@ def configure_picture(
             detail="Picture Link Not Existed"
         )
 
+    # 如果已经配置过了图片，则链接应该是请求接口形式，找到旧图片索引的 orm 对象
+    old_pic = None
+    old_pic_path = ""
+    if link.strip().startswith(f"/api/note/{note_id}/picture/") and link.strip().removeprefix(f"/api/note/{note_id}/picture/").isdigit() :
+        old_pic = db.execute(
+            select(NotePic).where(NotePic.note_id == note_id , NotePic.id == int(link.strip().removeprefix(f"/api/note/{note_id}/picture/")))
+        ).scalar_one_or_none()
+
+        if old_pic is not None :
+            old_pic_path = Path(__file__).resolve().parent / "../../uploads/note"
+            old_pic_path = old_pic_path.resolve()
+            old_pic_path = old_pic_path / old_pic.path
+            old_pic_path = old_pic_path.resolve()
+
     check_picture_size(picture)
 
-    image_format = check_image_format(picture)
+    extension = check_image_format(picture)
 
     # 随机文件名
-    filename = uuid4().hex + image_format
+    filename = uuid4().hex + extension
 
     """
     计算图片存储路径
@@ -332,6 +343,9 @@ def configure_picture(
 
         note.content = note.content.replace(link , f"/api/note/{note_id}/picture/{pic.id}")
 
+        if old_pic is not None :
+            db.delete(old_pic)
+
         db.commit()
     except Exception:
         try:
@@ -339,6 +353,13 @@ def configure_picture(
         finally:
             target_path.unlink(missing_ok=True)
         raise
+
+    # 提交成功后，如果旧文件存在，则删除
+    if old_pic is not None :
+        try :
+            old_pic_path.unlink(missing_ok=True)
+        except OSError :
+            pass
 
     return
 
