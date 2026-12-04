@@ -53,7 +53,7 @@ class GetCompletedDetailedNote(BaseModel) :
 class LinkItem(BaseModel) :
     alt : str
     link : str
-    status : str # Configured , Invalid , External , PendingUpload
+    status : str # Configured , External , PendingUpload
     api_path : str | None
 
 class GetNoteLinkInfo(BaseModel) :
