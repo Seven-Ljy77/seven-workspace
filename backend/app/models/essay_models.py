@@ -8,7 +8,7 @@ class Essay(Base) :
     __tablename__ = "essays"
 
     id : Mapped[int] = mapped_column(primary_key=True)
-    title : Mapped[str | None] = mapped_column(String(255) , nullable=True , unique=True)
+    title : Mapped[str] = mapped_column(String(255) , nullable=False , unique=False)
 
     content : Mapped[str] = mapped_column(Text , nullable=False)
     is_public : Mapped[bool] = mapped_column(Boolean , nullable=False , default=False)
