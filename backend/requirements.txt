@@ -8,3 +8,6 @@ python-dotenv
 pydantic
 alembic
 pytest
+
+markdown-it-py
+Pillow
