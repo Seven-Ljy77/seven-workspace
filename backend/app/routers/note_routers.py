@@ -197,6 +197,18 @@ def get_note_link_info(
     _ : User = Depends(require_admin),
     db : Session = Depends(get_db)
 ) :
+
+    """
+    这个接口会返回一篇 markdown 中的所有 ![]() 图片链接 , 并返回每个图片链接的图片状态 :
+        1. Configured : 图片已经配置完毕，可以通过请求服务器接口直接得到
+        2. PendingUpload : 图片未配置，需要管理员上传
+        3. External : url 为外部公网链接，不需要配置图片
+    虽然每个 ![]() 会返回一个状态，但是支持管理员对任意 ![]() 配置图片 (下一个接口 configure_picture)
+    不论是公网链接，还是已经配置好图片、未配置图片的 ![]() , 管理员都可以上传图片并覆盖之前的旧图片 (如果有)
+
+    只要管理员上传了图片，就会重新生成 ![]() 用对应接口替换原先的链接内容
+    """
+    
     note = db.execute(
         select(Note).where(Note.id == note_id)
     ).scalar_one_or_none()
@@ -255,13 +267,20 @@ def get_note_link_info(
     "/{note_id}/picture",
     status_code=status.HTTP_204_NO_CONTENT
 )
-def configure_new_picture(
+def configure_picture(
     note_id: int,
     link: str = Form(...),
     picture: UploadFile = File(...),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) :
+
+    """
+    这个接口用于管理员给 markdown 文章中的 ![]() 配置图片
+    不论是公网链接，还是已经配置好图片、未配置图片的 ![]() , 管理员都可以上传图片并覆盖之前的旧图片 (如果有)
+    只要管理员上传了图片，就会重新生成 ![]() 用对应接口替换原先的链接内容
+    """
+    
     note = db.execute(
         select(Note).where(Note.id == note_id)
     ).scalar_one_or_none()
