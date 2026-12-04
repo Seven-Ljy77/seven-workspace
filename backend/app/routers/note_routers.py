@@ -1,0 +1,346 @@
+import shutil
+from PIL import Image, UnidentifiedImageError
+from uuid import uuid4
+from pathlib import Path
+from urllib.parse import urlsplit
+from fastapi import APIRouter , Depends , HTTPException , status , Form , File , UploadFile
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from datetime import datetime , timezone
+
+from app.database import get_db
+from app.models.auth_models import User
+from app.models.note_models import Note , NotePic
+from app.dependencies.auth_dependencies import require_admin
+from app.schemas.note_schemas import (
+    CreateNoteRequest ,
+    ModifyNoteRequest ,
+    GetPublicNoteListItem ,
+    GetPublicDetailedNote ,
+    GetCompletedNoteListItem ,
+    GetCompletedDetailedNote ,
+    GetNoteLinkInfo , 
+
+)
+from app.utils.markdown_utils import extract_images_from_md
+from app.utils.picture_utils import check_picture_size , check_image_format , save_picture , allowed_formats
+
+router = APIRouter(
+    prefix="/api/note",
+    tags=["note"]
+)
+
+@router.post(
+    "",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def create_note(
+    data : CreateNoteRequest,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    note = db.execute(
+        select(Note).where(Note.title == data.title)
+    ).scalar_one_or_none()
+
+    if note is not None :
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Note Title Existed"
+        )
+
+    note = Note(
+        title = data.title,
+        content = data.content
+    )
+
+    db.add(note)
+    db.commit()
+
+    return
+
+@router.put(
+    "/{note_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def modify_note(
+    note_id : int,
+    data : ModifyNoteRequest,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    duplicate_note = db.execute(
+        select(Note).where(Note.title == data.title , Note.id != note_id)
+    ).scalar_one_or_none()
+
+    if duplicate_note is not None :
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="New Note Title Existed"
+        )
+
+    note.title = data.title
+    note.content = data.content
+    note.is_public = data.is_public
+    db.commit()
+
+    return
+
+@router.delete(
+    "/{note_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_note(
+    note_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    db.delete(note)
+    db.commit()
+
+    return
+
+@router.get(
+    "/private",
+    response_model=list[GetCompletedNoteListItem]
+)
+def get_completed_note_list(
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    notes = db.execute(
+        select(Note)
+    ).scalars().all()
+
+    return notes
+
+@router.get(
+    "/private/{note_id}",
+    response_model=GetCompletedDetailedNote
+)
+def get_completed_detailed_note(
+    note_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    return note
+
+@router.get(
+    "",
+    response_model=list[GetPublicNoteListItem]
+)
+def get_public_note_list(
+    db : Session = Depends(get_db)
+) :
+    notes = db.execute(
+        select(Note).where(Note.is_public == True)
+    ).scalars().all()
+
+    return notes
+
+@router.get(
+    "/{note_id}",
+    response_model=GetPublicDetailedNote
+)
+def get_public_detailed_note(
+    note_id : int,
+    db : Session = Depends(get_db)
+) :
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None or not note.is_public :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    return note
+
+@router.get(
+    "/{note_id}/picture",
+    response_model=GetNoteLinkInfo,
+)
+def get_note_link_info(
+    note_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    payload = {
+        "id" : note.id,
+        "title" : note.title,
+        "content" : note.content,
+        "links" : []
+    }
+
+    for dic in extract_images_from_md(note.content) :
+        alt = dic["alt"]
+        link = dic["link"]
+
+        item = {
+            "alt" : alt,
+            "link" : link,
+            "status" : "PendingUpload",
+            "api_path" : None
+        }
+
+        if link.startswith(f"/api/note/{note.id}/picture/") and link.removeprefix(f"/api/note/{note.id}/picture/").isdigit() : # 为本站 API 请求路径
+            pic = db.execute(
+                select(NotePic).where(
+                    NotePic.note_id == note.id ,
+                    NotePic.id == int(link.removeprefix(f"/api/note/{note.id}/picture/"))
+                )
+            ).scalar_one_or_none()
+
+            if pic is None :
+                item["status"] = "PendingUpload"
+                item["api_path"] = None
+            else :
+                item["status"] = "Configured"
+                item["api_path"] = link
+
+        elif _is_external_url(link) :   # 外部公网 URL
+            item["status"] = "External"
+            item["api_path"] = None
+        else :                          # 本地路径 & 不合法路径
+            item["status"] = "PendingUpload"
+            item["api_path"] = None
+
+        payload["links"].append(item)
+
+    return payload
+
+@router.post(
+    "/{note_id}/picture",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def configure_new_picture(
+    note_id: int,
+    link: str = Form(...),
+    picture: UploadFile = File(...),
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) :
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    if not link or link not in note.content :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Picture Link Not Existed"
+        )
+
+    check_picture_size(picture)
+
+    image_format = check_image_format(picture)
+
+    # 随机文件名
+    filename = uuid4().hex + image_format
+
+    """
+    计算图片存储路径
+
+    Path(__file__)          当前文件所在路径
+    .resolve()              解析并整理为绝对路径
+    .parent()               返回当前文件所在目录的路径
+    / "../../uploads/note"  路径拼接
+    """
+    pathroot = Path(__file__).resolve().parent / "../../uploads/note"
+    pathroot = pathroot.resolve()
+    target_path = pathroot / filename
+    
+    pathroot.mkdir(parents=True, exist_ok=True)
+    save_picture(target_path , picture)
+
+    pic = NotePic(
+        path=filename,
+        note_id=note.id,
+    )
+
+    db.add(pic)
+    db.flush()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ==============================================================
+
+def _is_external_url(link: str) -> bool:
+    """
+    判断一个 url 是否是公网 url
+    """
+    try:
+        parsed = urlsplit(link.strip())
+        return (
+            parsed.scheme in {"http", "https"}
+            and parsed.hostname is not None
+        )
+    except ValueError:
+        return False
+
+# ==============================================================
