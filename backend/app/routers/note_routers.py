@@ -300,17 +300,28 @@ def configure_new_picture(
     pathroot.mkdir(parents=True, exist_ok=True)
     save_picture(target_path , picture)
 
-    pic = NotePic(
-        path=filename,
-        note_id=note.id,
-    )
+    # 这里必须用 try except 是因为涉及到了磁盘写入
+    # 如果文件写入成功，但数据库写入失败，会导致文件失去索引从而无法删除
+    try :
+        pic = NotePic(
+            path = filename,
+            note_id = note.id
+        )
 
-    db.add(pic)
-    db.flush()
+        db.add(pic)
+        db.flush()
 
+        note.content = note.content.replace(link , f"/api/note/{note_id}/picture/{pic.id}")
 
+        db.commit()
+    except Exception:
+        try:
+            db.rollback()
+        finally:
+            target_path.unlink(missing_ok=True)
+        raise
 
-
+    return
 
 
 

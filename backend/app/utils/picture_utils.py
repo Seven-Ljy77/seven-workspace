@@ -7,7 +7,7 @@ from PIL import Image , UnidentifiedImageError
 from pathlib import Path
 import shutil
 
-MAX_PICTURE_SIZE = 50 * 1024 * 1024 # 图片文件最大 10 MB
+MAX_PICTURE_SIZE = 10 * 1024 * 1024 # 图片文件最大 10 MB
 
 def check_picture_size(picture : UploadFile) -> None :
     
