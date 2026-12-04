@@ -114,8 +114,25 @@ def delete_note(
             detail="Note Not Existed"
         )
 
+    linked_pictures = db.execute(
+        select(NotePic).where(NotePic.note_id == note_id)
+    ).scalars().all()
+
+    linked_picture_paths = [pic.path for pic in linked_pictures]
+    
     db.delete(note)
     db.commit()
+
+    for path in linked_picture_paths :
+        target_path = Path(__file__).resolve().parent / "../../uploads/note"
+        target_path = target_path.resolve()
+        target_path = target_path / str(path)
+        target_path = target_path.resolve()
+
+        try : 
+            target_path.unlink(missing_ok=True)
+        except OSError :
+            pass
 
     return
 
