@@ -22,7 +22,10 @@ from app.schemas.note_schemas import (
 
 )
 from app.utils.markdown_utils import extract_images_from_md
-from app.utils.picture_utils import check_picture_size , check_image_format , save_picture , allowed_formats
+from app.utils.picture_utils import check_picture_size , check_image_format , save_picture
+
+pathroot = Path(__file__).resolve().parent / "../../uploads/note"
+pathroot = pathroot.resolve()
 
 router = APIRouter(
     prefix="/api/note",
@@ -124,9 +127,7 @@ def delete_note(
     db.commit()
 
     for path in linked_picture_paths :
-        target_path = Path(__file__).resolve().parent / "../../uploads/note"
-        target_path = target_path.resolve()
-        target_path = target_path / str(path)
+        target_path = pathroot / str(path)
         target_path = target_path.resolve()
 
         try : 
@@ -322,9 +323,7 @@ def configure_picture(
         ).scalar_one_or_none()
 
         if old_pic is not None :
-            old_pic_path = Path(__file__).resolve().parent / "../../uploads/note"
-            old_pic_path = old_pic_path.resolve()
-            old_pic_path = old_pic_path / old_pic.path
+            old_pic_path = pathroot / old_pic.path
             old_pic_path = old_pic_path.resolve()
 
     check_picture_size(picture)
@@ -342,8 +341,6 @@ def configure_picture(
     .parent()               返回当前文件所在目录的路径
     / "../../uploads/note"  路径拼接
     """
-    pathroot = Path(__file__).resolve().parent / "../../uploads/note"
-    pathroot = pathroot.resolve()
     target_path = pathroot / filename
     
     pathroot.mkdir(parents=True, exist_ok=True)
@@ -416,9 +413,7 @@ def delete_configured_picture(
             detail="Picture Not Existed"
         )
 
-    pic_path = Path(__file__).resolve().parent / "../../uploads/note"
-    pic_path = pic_path.resolve()
-    pic_path = pic_path / pic.path
+    pic_path = pathroot / pic.path
     pic_path = pic_path.resolve()
 
     db.delete(pic)
@@ -478,9 +473,7 @@ def get_picture(
             detail="Picture Not Existed"
         )
 
-    pic_path = Path(__file__).resolve().parent / "../../uploads/note"
-    pic_path = pic_path.resolve()
-    pic_path = pic_path / pic.path
+    pic_path = pathroot / pic.path
     pic_path = pic_path.resolve()
 
     if not pic_path.is_file() :
