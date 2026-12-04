@@ -1,14 +1,16 @@
 from uuid import uuid4
 from pathlib import Path
 from urllib.parse import urlsplit
-from fastapi import APIRouter , Depends , HTTPException , status , Form , File , UploadFile
+from fastapi import APIRouter , Depends , HTTPException , status , Form , File , UploadFile , Request
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.auth_models import User
 from app.models.note_models import Note , NotePic
-from app.dependencies.auth_dependencies import require_admin
+from app.dependencies.auth_dependencies import require_admin , get_current_user
 from app.schemas.note_schemas import (
     CreateNoteRequest ,
     ModifyNoteRequest ,
@@ -363,14 +365,117 @@ def configure_picture(
 
     return
 
+@router.delete(
+    "/{note_id}/picture/{picture_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_configured_picture(
+    note_id : int,
+    picture_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    """
+    删除对应文章的对应图片在磁盘中的对应文件，以及对应表索引
+    """
 
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
 
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
 
+    pic = db.execute(
+        select(NotePic).where(NotePic.id == picture_id , NotePic.note_id == note_id)
+    ).scalar_one_or_none()
 
+    if pic is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Picture Not Existed"
+        )
 
+    pic_path = Path(__file__).resolve().parent / "../../uploads/note"
+    pic_path = pic_path.resolve()
+    pic_path = pic_path / pic.path
+    pic_path = pic_path.resolve()
 
+    db.delete(pic)
+    db.commit()
 
+    try :
+        pic_path.unlink(missing_ok=True)
+    except OSError :
+        pass
 
+    return
+
+@router.get(
+    "/{note_id}/picture/{picture_id}",
+)
+def get_picture(
+    note_id : int,
+    picture_id : int,
+    credentials : HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),  # 可选 Bearer 认证
+    db: Session = Depends(get_db)
+) :
+
+    """
+    根据请求路径返回对应图片，如果图片所属文章不公开则需要携带管理员 Token
+
+    Request 用于获取当次请求头
+    """
+
+    note = db.execute(
+        select(Note).where(Note.id == note_id)
+    ).scalar_one_or_none()
+
+    if note is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Note Not Existed"
+        )
+
+    if not note.is_public :
+        if credentials is None :
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                headers={
+                    "WWW-Authenticate" : "Bearer"
+                },
+                detail="Authentication Required"
+            )
+        _ = require_admin(get_current_user(credentials=credentials , db=db))
+
+    pic = db.execute(
+        select(NotePic).where(NotePic.id == picture_id , NotePic.note_id == note_id)
+    ).scalar_one_or_none()
+
+    if pic is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Picture Not Existed"
+        )
+
+    pic_path = Path(__file__).resolve().parent / "../../uploads/note"
+    pic_path = pic_path.resolve()
+    pic_path = pic_path / pic.path
+    pic_path = pic_path.resolve()
+
+    if not pic_path.is_file() :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Picture Not Existed"
+        )
+
+    return FileResponse(
+        path=pic_path,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 
