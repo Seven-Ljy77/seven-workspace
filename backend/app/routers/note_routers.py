@@ -18,8 +18,7 @@ from app.schemas.note_schemas import (
     GetPublicDetailedNote ,
     GetCompletedNoteListItem ,
     GetCompletedDetailedNote ,
-    GetNoteLinkInfo , 
-
+    GetNoteLinkInfo
 )
 from app.utils.markdown_utils import extract_images_from_md
 from app.utils.picture_utils import check_picture_size , check_image_format , save_picture
