@@ -6,6 +6,7 @@ class CreateNoteRequest(BaseModel) :
 
     title : str
     content : str
+    is_public : bool
 
 class ModifyNoteRequest(BaseModel) :
     model_config = ConfigDict(from_attributes=True)

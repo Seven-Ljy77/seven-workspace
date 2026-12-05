@@ -52,7 +52,8 @@ def create_note(
 
     note = Note(
         title = data.title,
-        content = data.content
+        content = data.content,
+        is_public = data.is_public
     )
 
     db.add(note)
