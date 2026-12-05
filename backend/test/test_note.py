@@ -1,0 +1,440 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from textwrap import dedent
+
+from app.models.note_models import Note , NotePic
+from app.models.auth_models import User
+
+def admin_login(client , test_engine) :
+    payload = {
+        "username" : "Alice",
+        "password" : "123"
+    }
+    response = client.post("/api/auth/register" , json=payload)
+    assert response.status_code == 204
+
+    with Session(test_engine) as db :
+        user = db.execute(
+            select(User).where(User.id == 1)
+        ).scalar_one_or_none()
+
+        assert user is not None
+
+        user.is_admin = True
+        db.commit()
+
+    response = client.post("/api/auth/login" , json=payload)
+    assert response.status_code == 200
+
+    data = response.json()
+
+    return (data["access_token"] , data["refresh_token"])
+
+def test_note_create_correctness(client , test_engine) :
+    (access_token , refresh_token) = admin_login(client , test_engine)
+
+    payload = {
+        "title" : "# Sqlalchemy",
+        "content" : "### Part A \n ### Part B"
+    }
+
+    response = client.post("/api/note" , json=payload , headers={
+        "Authorization" : f"Bearer {access_token}"
+    })
+    assert response.status_code == 204
+
+    with Session(test_engine) as db :
+        note = db.execute(
+            select(Note).where(Note.id == 1)
+        ).scalar_one_or_none()
+
+        assert note.is_public == False
+        assert note.title == payload["title"]
+        assert note.content == payload["content"]
+        assert note.created_at and note.updated_at
+
+    response = client.post("/api/note" , json=payload , headers={
+        "Authorization" : f"Bearer {access_token}"
+    })
+    assert response.status_code == 409
+
+def test_note_create_without_admin(client , test_engine) :
+    payload = {
+        "title" : "# Sqlalchemy",
+        "content" : "### Part A \n ### Part B"
+    }
+
+    response = client.post("/api/note" , json=payload)
+    assert response.status_code == 401
+
+def test_note_modification(client , test_engine) :
+    (t , _) = admin_login(client , test_engine)
+
+    payload = {
+        "title" : "title1",
+        "content" : "content0"
+    }
+
+    response = client.post("/api/note" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    payload["content"] = "content1"
+    payload["is_public"] = True
+
+    response = client.put("/api/note/1" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    payload = {
+        "title" : "title2",
+        "content" : "content2"
+    }
+
+    response = client.post("/api/note" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    payload["title"] = "title2"
+    payload["is_public"] = True
+
+    response = client.put("/api/note/1" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+
+    assert response.status_code == 409
+
+    response = client.get("/api/note/3")
+    assert response.status_code == 404
+
+    payload = {
+        "title" : "title1",
+        "content" : "AAA",
+        "is_public" : False
+    }
+
+    response = client.put("/api/note/1" , json=payload)
+    assert response.status_code == 401
+
+    response = client.put("/api/note/1" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    response = client.get("/api/note/1")
+    assert response.status_code == 404
+
+    response = client.get("/api/note")
+    assert response.status_code == 200
+
+def test_note_list_and_detail(client , test_engine) :
+    (t , _) = admin_login(client , test_engine)
+
+    payloadA = {
+        "title" : "A",
+        "content" : "A"
+    }
+
+    payloadB = {
+        "title" : "B",
+        "content" : "B"
+    }
+
+    response = client.post("/api/note" , json=payloadA , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+
+    assert response.status_code == 204
+
+    response = client.post("/api/note" , json=payloadB , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+
+    assert response.status_code == 204
+
+    response = client.get("/api/note")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert len(data) == 0
+
+    payloadA["is_public"] = True
+    response = client.put("/api/note/1" , json=payloadA , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    response = client.get("/api/note")
+    assert response.status_code == 200
+    data = response.json()
+
+    assert len(data) == 1
+    assert "content" not in data[0].keys()
+
+    response = client.get("/api/note/1")
+    assert response.status_code == 200
+    data = response.json()
+    assert "content" in data.keys()
+    assert "is_public" not in data.keys()
+
+    response = client.get("/api/note/2")
+    assert response.status_code == 404
+    response = client.get("/api/note/3")
+    assert response.status_code == 404
+
+    response = client.get("/api/note/private" , headers= {
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2 and "is_public" in data[1].keys()
+
+    response = client.get("/api/note/private/2" , headers= {
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert "is_public" in data.keys()
+
+    response = client.get("/api/note/private/3" , headers= {
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 404
+
+    response = client.get("/api/note/private/2")
+    assert response.status_code == 401
+
+def test_image_link_detect(client , test_engine) :
+    (t , _) = admin_login(client , test_engine)
+
+    """
+    这里先测试三种链接：
+    1. 公网链接 , 应为 External
+    2. 本地路径 , 应为 PendingUpload
+    3. api 路径形式 , 但是不存在 notepics 数据库条目 , 应为 PendingUpload
+
+    然后再测试第四种
+    4. api 路径形式 , 且存在 notepics 数据库条目，此时不论是否存在对应本地图片文件，都会返回 Configured 并返回 api_path
+
+    ! 这个 test 不测试图片上传，只测试 info 接口的正确性
+    """
+
+    payload = {
+        "title" : "title",
+        "content": dedent("""\
+        ### Image Link
+        ![alt text](https://127.0.0.1:1145)
+        ![second alt text](../../a.png)
+        ![third alt text](/api/note/1/picture/1)
+        ```
+        ![inline code](/api/note/1/picture/1)
+        ```
+        """)
+    }
+
+    response = client.post("/api/note" , headers={
+        "Authorization" : f"Bearer {t}"
+    } , json=payload)
+    assert response.status_code == 204
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    tmp = {
+        "id" : 1,
+        "title" : payload["title"],
+        "content" : payload["content"],
+        "links" : [
+            {
+                "alt" : "alt text",
+                "link" : "https://127.0.0.1:1145",
+                "status" : "External",
+                "api_path" : None
+            },
+            {
+                "alt" : "second alt text",
+                "link" : "../../a.png",    # 实际转义解码方式
+                "status" : "PendingUpload",
+                "api_path" : None
+            },
+            {
+                'alt': 'third alt text',
+                'link': '/api/note/1/picture/1',
+                'status': 'PendingUpload',
+                'api_path': None,
+            },
+        ]
+    }
+
+    assert data == tmp
+
+    # 之前数据库中没有插入 1.png 条目，现在插入后再测试一次，对应 ![]() 应该为 Configured
+    with Session(test_engine) as db :
+        notepic = NotePic(
+            path = "1.png",
+            note_id = 1
+        )
+
+        db.add(notepic)
+        db.commit()
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    tmp = {
+        "id" : 1,
+        "title" : payload["title"],
+        "content" : payload["content"],
+        "links" : [
+            {
+                "alt" : "alt text",
+                "link" : "https://127.0.0.1:1145",
+                "status" : "External",
+                "api_path" : None
+            },
+            {
+                "alt" : "second alt text",
+                "link" : "../../a.png",    # 实际转义解码方式
+                "status" : "PendingUpload",
+                "api_path" : None
+            },
+            {
+                'alt': 'third alt text',
+                'link': '/api/note/1/picture/1',
+                'status': 'Configured',
+                'api_path': "/api/note/1/picture/1",
+            },
+        ]
+    }
+
+    assert data == tmp
+
+    response = client.get("/api/note/1/picture")
+    assert response.status_code == 401
+
+def test_image_upload(client , test_engine , upload_path , tmp_path) :
+    """
+    测试图片上传，包括
+    Part A : 无旧图片，配置新图片
+        1. 0 字节图片文件
+        2. 超过 10 MB 图片文件
+        3. 损坏的文件
+        4. 后缀不符的文件
+        5. 重复名字的图片文件不返回 409
+
+    Part B : 存在旧图片，上传后覆盖旧图片
+        主要检查上传一个合法图片文件后，数据库条目，服务器 uploads/ 文件是否更新
+    """
+
+    pathroot = upload_path("note")
+
+    (t , _) = admin_login(client , test_engine)
+
+    payload = {
+        "title" : "title",
+        "content" : dedent("""\
+        ![alt text](./pic.png)
+        """)
+    }
+
+    response = client.post("/api/note" , headers={
+        "Authorization" : f"Bearer {t}"
+    } , json=payload)
+
+    assert response.status_code == 204
+
+    response = client.get("/api/note/1/picture" , headers= {
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    info = response.json()
+
+    assert len(info["links"]) == 1 and info["links"][0]["alt"] == "alt text" and info["links"][0]["status"] == "PendingUpload"
+
+    """
+    {
+        "id" : 1,
+        "title" : "title",
+        "content" : "![alt text](./pic.png)",
+        "links" : [
+            {
+                "alt" : "alt text",
+                "link" : "./pic.png",
+                "status" : "PendingUpload",
+                "api_path" : None
+            }
+        ]
+    }
+    """
+
+    # A.1 零字节上传文件
+    file_path = tmp_path / "1.jpeg"
+    file_path.touch()
+
+    with file_path.open("rb") as file: # rb 二进制只读形式打开文件
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : "./pic.png"
+            },
+            files={
+                "picture": ("1.jpeg", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 400
+        data = response.json()
+        assert data["detail"] == "图片不能为空"
+
+    # A.2 超过 10 MB 图片文件
+    data = b"t" * 12 * 1024 * 1024     # 12 MB 大小
+    file_path.write_bytes(data)
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : "./pic.png"
+            },
+            files={
+                "picture": ("1.jpeg", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 413
+        data = response.json()
+        assert data["detail"] == "图片超过大小限制"
+
+    # A.3 损坏的文件
+    file_path.unlink(missing_ok = True)
+    data = b"t" * 5 * 1024 * 1024     # 5 MB 大小
+    file_path.write_bytes(data)
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : "./pic.png"
+            },
+            files={
+                "picture": ("1.csv", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 400
+        data = response.json()
+        assert data["detail"] == "图片无法识别或文件已损坏"
+
+    
