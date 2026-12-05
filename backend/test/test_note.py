@@ -1,6 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from textwrap import dedent
+from io import BytesIO
+from PIL import Image
 
 from app.models.note_models import Note , NotePic
 from app.models.auth_models import User
@@ -35,7 +37,8 @@ def test_note_create_correctness(client , test_engine) :
 
     payload = {
         "title" : "# Sqlalchemy",
-        "content" : "### Part A \n ### Part B"
+        "content" : "### Part A \n ### Part B",
+        "is_public" : False
     }
 
     response = client.post("/api/note" , json=payload , headers={
@@ -61,7 +64,8 @@ def test_note_create_correctness(client , test_engine) :
 def test_note_create_without_admin(client , test_engine) :
     payload = {
         "title" : "# Sqlalchemy",
-        "content" : "### Part A \n ### Part B"
+        "content" : "### Part A \n ### Part B",
+        "is_public" : False
     }
 
     response = client.post("/api/note" , json=payload)
@@ -72,7 +76,8 @@ def test_note_modification(client , test_engine) :
 
     payload = {
         "title" : "title1",
-        "content" : "content0"
+        "content" : "content0",
+        "is_public" : False
     }
 
     response = client.post("/api/note" , json=payload , headers={
@@ -90,7 +95,8 @@ def test_note_modification(client , test_engine) :
 
     payload = {
         "title" : "title2",
-        "content" : "content2"
+        "content" : "content2",
+        "is_public" : False
     }
 
     response = client.post("/api/note" , json=payload , headers={
@@ -135,12 +141,14 @@ def test_note_list_and_detail(client , test_engine) :
 
     payloadA = {
         "title" : "A",
-        "content" : "A"
+        "content" : "A",
+        "is_public" : False
     }
 
     payloadB = {
         "title" : "B",
-        "content" : "B"
+        "content" : "B",
+        "is_public" : False
     }
 
     response = client.post("/api/note" , json=payloadA , headers={
@@ -232,7 +240,8 @@ def test_image_link_detect(client , test_engine) :
         ```
         ![inline code](/api/note/1/picture/1)
         ```
-        """)
+        """),
+        "is_public" : False
     }
 
     response = client.post("/api/note" , headers={
@@ -329,7 +338,7 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
         2. 超过 10 MB 图片文件
         3. 损坏的文件
         4. 后缀不符的文件
-        5. 重复名字的图片文件不返回 409
+        5. 正常上传图片
 
     Part B : 存在旧图片，上传后覆盖旧图片
         主要检查上传一个合法图片文件后，数据库条目，服务器 uploads/ 文件是否更新
@@ -343,7 +352,8 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
         "title" : "title",
         "content" : dedent("""\
         ![alt text](./pic.png)
-        """)
+        """),
+        "is_public" : False
     }
 
     response = client.post("/api/note" , headers={
@@ -437,4 +447,175 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
         data = response.json()
         assert data["detail"] == "图片无法识别或文件已损坏"
 
+    # A.4 后缀不符的文件
+    buffer = BytesIO()
+    Image.new("RGB", (1, 1)).save(buffer, format="GIF")
+
+    response = client.post(
+        "/api/note/1/picture",
+        headers={"Authorization": f"Bearer {t}"},
+        data={"link": "./pic.png"},
+        files={"picture": ("test.gif", buffer.getvalue(), "image/gif")},
+    )
+
+    assert response.status_code == 415
+
+    # A.5 正常上传图片
+    file_path.unlink(missing_ok=True)
+
+    image = Image.new(
+        "RGB",
+        (100, 100),
+        color="red",
+    )
+
+    image.save(file_path, format="JPEG")
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : "./pic.png"
+            },
+            files={
+                "picture": ("1.jpeg", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 204
+
+    # B 存在旧图片，上传后覆盖旧图片
+    files = [item for item in pathroot.iterdir() if item.is_file()]
+    assert len(files) == 1
+    old_file_path = files[0]
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : data["links"][0]["link"]
+            },
+            files={
+                "picture": ("1.jpeg", file, "image/jpeg"),
+            },
+        )
+
+        assert response.status_code == 204
+        
+    files = [item for item in pathroot.iterdir() if item.is_file()]
+    assert len(files) == 1
+    new_file_path = files[0]
+
+    assert new_file_path != old_file_path
+
+def test_picture_response(client , test_engine , upload_path , tmp_path) :
+    (t , _) = admin_login(client , test_engine)
+
+    pathroot = upload_path("note")
+
+    note1 = {
+        "title" : "1",
+        "content" : "![note1](http://127.0.0.1:8080)",
+        "is_public" : False
+    }
+
+    note2 = {
+        "title" : "2",
+        "content" : "![note2](http://127.0.0.1:8080)",
+        "is_public" : True
+    }
+
+    response = client.post("/api/note" , headers={
+        "Authorization" : f"Bearer {t}"
+    } , json=note1)
+    assert response.status_code == 204
+    response = client.post("/api/note" , headers={
+        "Authorization" : f"Bearer {t}"
+    } , json=note2)
+    assert response.status_code == 204
+
+    file_path = tmp_path / "1.png"
     
+    image = Image.new(
+        "RGB",
+        (100, 100),
+        color="red",
+    )
+
+    image.save(file_path, format="PNG")
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : data["links"][0]["link"]
+            },
+            files={
+                "picture": ("1.png", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 204
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    response = client.get(data["links"][0]["api_path"])
+    assert response.status_code == 401
+    response = client.get(data["links"][0]["api_path"] , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+
+    # ============================================================
+
+    response = client.get("/api/note/2/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/2/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : data["links"][0]["link"]
+            },
+            files={
+                "picture": ("1.png", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 204
+
+    response = client.get("/api/note/2/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    response = client.get(data["links"][0]["api_path"])
+    assert response.status_code == 200
+    response = client.get(data["links"][0]["api_path"] , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200

@@ -62,6 +62,8 @@ def upload_path(monkeypatch):
     """
     调用 upload_path("note") 返回 uploads/note 路径
     调用 upload_path("essay") 返回 uploads/essay 路径
+
+    每次调用时会先清空该路径
     """
     def setup(kind: str):
         if kind != "note" and kind != "essay" :
@@ -88,6 +90,8 @@ def upload_path(monkeypatch):
 def tmp_path():
     """
     返回一个临时路径，testClient 可以在此生成用于上传的临时文件
+
+    每次调用时会先清空该路径
     """
     path = Path(__file__).resolve().parent / "tmp"
     path = path.resolve()
