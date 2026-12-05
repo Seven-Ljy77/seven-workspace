@@ -5,4 +5,5 @@
 .env
 .env.*
 !.env.example
-test_uploads/
+test/uploads/
+test/tmp/
