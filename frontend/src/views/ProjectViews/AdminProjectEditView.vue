@@ -3,7 +3,7 @@
     import { useRoute } from 'vue-router';
     import { ref , watch } from 'vue';
     import { type PrivateDetailedProject } from '../../types/project';
-    import AdminProjectEdit from '../../components/AdminProjectEdit.vue';
+    import AdminProjectEdit from '../../components/ProjectComponents/AdminProjectEdit.vue';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
 

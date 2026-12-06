@@ -4,7 +4,7 @@
     import { useRoute } from 'vue-router';
     import { request } from '../../api/api.ts';
     import { type PublicDetailedProject } from '../../types/project';
-    import ProjectList from '../../components/ProjectList.vue';
+    import ProjectList from '../../components/ProjectComponents/ProjectList.vue';
     import { showToast } from '../../utils/toastTrigger.ts';
 
     const route = useRoute()

@@ -3,7 +3,7 @@
     import { onMounted , ref } from 'vue';
     import { type PublicProject } from '../../types/project';
     import { request } from '../../api/api.ts';
-    import ProjectList from '../../components/ProjectList.vue';
+    import ProjectList from '../../components/ProjectComponents/ProjectList.vue';
     import { showToast } from '../../utils/toastTrigger.ts';
     
     const publicProjectList = ref<PublicProject[]>([])

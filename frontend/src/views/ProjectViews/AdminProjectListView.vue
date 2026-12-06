@@ -4,7 +4,7 @@
     import { type PrivateProject } from '../../types/project';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
-    import AdminProjectList from '../../components/AdminProjectList.vue';
+    import AdminProjectList from '../../components/ProjectComponents/AdminProjectList.vue';
     import { RouterLink } from 'vue-router';
     
     const PrivateProjectList = ref<PrivateProject[]>([])

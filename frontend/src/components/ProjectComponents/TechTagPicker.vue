@@ -3,8 +3,8 @@
 
 <script setup lang="ts">
     import { onMounted , ref } from 'vue';
-    import { request } from '../api/api';
-    import { type TechTag } from '../types/project';
+    import { request } from '../../api/api';
+    import { type TechTag } from '../../types/project';
 
     const props = defineProps<{
         tags: string[]

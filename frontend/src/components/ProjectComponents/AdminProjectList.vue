@@ -1,7 +1,7 @@
 <!-- 用于管理员项目列表页 frontend\src\views\ProjectViews\AdminProjectListView.vue -->
 
 <script setup lang="ts">
-    import { type PrivateProject , type PrivateDetailedProject } from '../types/project.ts';
+    import { type PrivateProject , type PrivateDetailedProject } from '../../types/project.ts';
     import { RouterLink } from 'vue-router';
     import TechTag from './TechTag.vue';
 

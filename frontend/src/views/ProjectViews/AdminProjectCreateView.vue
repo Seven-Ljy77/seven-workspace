@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import BackButton from "../../components/BackButton.vue";
     import { type PrivateDetailedProject } from '../../types/project';
-    import AdminProjectCreate from '../../components/AdminProjectCreate.vue';
+    import AdminProjectCreate from '../../components/ProjectComponents/AdminProjectCreate.vue';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
     import { useRouter } from 'vue-router';

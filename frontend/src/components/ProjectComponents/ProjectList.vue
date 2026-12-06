@@ -3,7 +3,7 @@
 <!-- frontend\src\views\ProjectViews\ProjectDetailView.vue -->
 
 <script setup lang="ts">
-    import { type PublicProject , type PublicDetailedProject } from '../types/project.ts';
+    import { type PublicProject , type PublicDetailedProject } from '../../types/project.ts';
     import { RouterLink } from 'vue-router';
     import TechTag from './TechTag.vue';
 
