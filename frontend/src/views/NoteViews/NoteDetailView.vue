@@ -1,20 +1,16 @@
 <script setup lang="ts">
     import { useRoute } from 'vue-router';
-    import { ref, watch , computed } from 'vue';
+    import { ref, watch } from 'vue';
     import { type PublicDetailedNote } from '../../types/note';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
     import BackButton from '../../components/BackButton.vue';
-    import { renderMarkdown } from '../../utils/markdown.ts';
+    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
 
     const route = useRoute()
     const note = ref<PublicDetailedNote | null>(null)
     const loading = ref<boolean>(false)
     const err = ref<string>("")
-
-    const RenderedContent = computed(() => {
-        return renderMarkdown(note.value?.content ?? "")
-    })
 
     watch(
         () => route.params.id,
@@ -53,7 +49,7 @@
         <p>笔记修改时间 {{ note.updated_at }}</p>
 
         <!-- markdown 渲染后的正文 -->
-        <div class="markdown-body" v-html="RenderedContent"></div>
+        <MarkdownPreview :content="note.content" :auth="false" />
     </div>
 
 
