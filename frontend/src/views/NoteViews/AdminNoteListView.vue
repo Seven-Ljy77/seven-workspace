@@ -2,8 +2,8 @@
     import BackButton from '../../components/BackButton.vue';
     import { onMounted, ref } from 'vue';
     import { type PrivateNote } from '../../types/note.ts';
-import { request } from '../../api/api.ts';
-import { showToast } from '../../utils/toastTrigger.ts';
+    import { request } from '../../api/api.ts';
+    import { showToast } from '../../utils/toastTrigger.ts';
 
     const noteList = ref<PrivateNote[]>([])
     const loading = ref<boolean>(false)
@@ -15,7 +15,7 @@ import { showToast } from '../../utils/toastTrigger.ts';
             err.value = ""
             noteList.value = await request<PrivateNote[]>("/api/note/private" , {} , true)
         } catch (error) {
-            const msg = err instanceof Error ? err.message : "未知错误"
+            const msg = error instanceof Error ? error.message : "未知错误"
             console.log(msg)
             err.value = msg
             showToast(msg , true)

@@ -12,13 +12,13 @@
     const loading = ref<boolean>(false)
     const err = ref<string>("")
 
-    const mdRenderedContent = computed(() => {
+    const RenderedContent = computed(() => {
         return renderMarkdown(note.value?.content ?? "")
     })
 
     watch(
-        () => (route.params.id),
-        () => (loadNote()),
+        () => route.params.id,
+        () => loadNote(),
         { immediate : true }
     )
 
@@ -53,7 +53,7 @@
         <p>笔记修改时间 {{ note.updated_at }}</p>
 
         <!-- markdown 渲染后的正文 -->
-        <div class="markdown-body" v-html="mdRenderedContent"></div>
+        <div class="markdown-body" v-html="RenderedContent"></div>
     </div>
 
 
