@@ -7,7 +7,13 @@ type ErrorResponse = {
     detail : string
 }
 
-export async function request<T>(path : string , options : RequestInit = {} , auth : boolean = false) : Promise<T> {
+export async function request<T>(
+        path : string ,
+        options : RequestInit = {} ,
+        auth : boolean = false ,
+        responseType: "json" | "blob" = "json"
+    ) : Promise<T> {
+        
     const headers = new Headers(options.headers)
 
     if (auth) {
@@ -28,7 +34,7 @@ export async function request<T>(path : string , options : RequestInit = {} , au
         // 只要后端返回 401 就 refresh + 递归请求
         if (response.status == 401 && auth == true) {
             await refresh()
-            return request<T>(path , options , auth)
+            return request<T>(path , options , auth , responseType)
         }
 
         if (response.status == 500) 
@@ -50,6 +56,9 @@ export async function request<T>(path : string , options : RequestInit = {} , au
     // 这里很傻逼，如果直接 return null 会被 tsc 因为 Promise<T> 而报错，因此必须强行指定返回 T 类型的 null
     if(response.status == 204)
         return null as T
+
+    if (responseType === "blob")
+        return await response.blob() as T
 
     const data : T = await response.json()
     return data
