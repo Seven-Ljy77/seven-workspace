@@ -36,10 +36,13 @@
     <p v-else-if="err != ''">{{ err }}</p>
     <p v-else-if="noteList.length == 0">暂无笔记</p>
     <div v-else>
-        <RouterLink
-            v-for="note in noteList"
-            :to="`/notes/${note.id}`"
-        >{{ note.title }}</RouterLink>
+        <ul>
+            <li v-for="note in noteList">
+                <RouterLink
+                    :to="`/notes/${note.id}`"
+                >{{ note.title }}</RouterLink>
+            </li>
+        </ul>
     </div>
 
 
