@@ -225,7 +225,7 @@ def get_note_link_info(
 
     只要管理员上传了图片，就会重新生成 ![]() 用对应接口替换原先的链接内容
 
-    注意：只有配置为 Configured 的 ![]() 才会返回 api_path 字段，用于前端请求获取预览图
+    注意：只有配置为 Configured 的 ![]() 才会返回 picture_id 字段，用于前端请求获取预览图，或是调用删除接口使用的 picture_id
     """
     
     note = db.execute(
@@ -253,7 +253,7 @@ def get_note_link_info(
             "alt" : alt,
             "link" : link,
             "status" : "PendingUpload",
-            "api_path" : None
+            "picture_id" : None
         }
 
         if link.startswith(f"/api/note/{note.id}/picture/") and link.removeprefix(f"/api/note/{note.id}/picture/").isdigit() : # 为本站 API 请求路径
@@ -266,17 +266,17 @@ def get_note_link_info(
 
             if pic is None :
                 item["status"] = "PendingUpload"
-                item["api_path"] = None
+                item["picture_id"] = None
             else :
                 item["status"] = "Configured"
-                item["api_path"] = link
+                item["picture_id"] = pic.id
 
         elif _is_external_url(link) :   # 外部公网 URL
             item["status"] = "External"
-            item["api_path"] = None
+            item["picture_id"] = None
         else :                          # 本地路径 & 不合法路径
             item["status"] = "PendingUpload"
-            item["api_path"] = None
+            item["picture_id"] = None
 
         payload["links"].append(item)
 

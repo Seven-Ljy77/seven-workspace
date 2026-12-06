@@ -55,7 +55,7 @@ class LinkItem(BaseModel) :
     alt : str
     link : str
     status : str # Configured , External , PendingUpload
-    api_path : str | None
+    picture_id : int | None
 
 class GetNoteLinkInfo(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
