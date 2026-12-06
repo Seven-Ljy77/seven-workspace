@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from textwrap import dedent
 from io import BytesIO
 from PIL import Image
+from pathlib import Path
 
 from app.models.note_models import Note , NotePic
 from app.models.auth_models import User
@@ -225,7 +226,7 @@ def test_image_link_detect(client , test_engine) :
     3. api 路径形式 , 但是不存在 notepics 数据库条目 , 应为 PendingUpload
 
     然后再测试第四种
-    4. api 路径形式 , 且存在 notepics 数据库条目，此时不论是否存在对应本地图片文件，都会返回 Configured 并返回 api_path
+    4. api 路径形式 , 且存在 notepics 数据库条目，此时不论是否存在对应本地图片文件，都会返回 Configured 并返回 picture_id
 
     ! 这个 test 不测试图片上传，只测试 info 接口的正确性
     """
@@ -264,19 +265,19 @@ def test_image_link_detect(client , test_engine) :
                 "alt" : "alt text",
                 "link" : "https://127.0.0.1:1145",
                 "status" : "External",
-                "api_path" : None
+                "picture_id" : None
             },
             {
                 "alt" : "second alt text",
                 "link" : "../../a.png",    # 实际转义解码方式
                 "status" : "PendingUpload",
-                "api_path" : None
+                "picture_id" : None
             },
             {
                 'alt': 'third alt text',
                 'link': '/api/note/1/picture/1',
                 'status': 'PendingUpload',
-                'api_path': None,
+                'picture_id': None,
             },
         ]
     }
@@ -308,19 +309,19 @@ def test_image_link_detect(client , test_engine) :
                 "alt" : "alt text",
                 "link" : "https://127.0.0.1:1145",
                 "status" : "External",
-                "api_path" : None
+                "picture_id" : None
             },
             {
                 "alt" : "second alt text",
                 "link" : "../../a.png",    # 实际转义解码方式
                 "status" : "PendingUpload",
-                "api_path" : None
+                "picture_id" : None
             },
             {
                 'alt': 'third alt text',
                 'link': '/api/note/1/picture/1',
                 'status': 'Configured',
-                'api_path': "/api/note/1/picture/1",
+                'picture_id': 1,
             },
         ]
     }
@@ -380,7 +381,7 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
                 "alt" : "alt text",
                 "link" : "./pic.png",
                 "status" : "PendingUpload",
-                "api_path" : None
+                "picture_id" : None
             }
         ]
     }
@@ -578,9 +579,9 @@ def test_picture_response(client , test_engine , upload_path , tmp_path) :
     assert response.status_code == 200
     data = response.json()
 
-    response = client.get(data["links"][0]["api_path"])
+    response = client.get(f"/api/note/1/picture/{data["links"][0]["picture_id"]}")
     assert response.status_code == 401
-    response = client.get(data["links"][0]["api_path"] , headers={
+    response = client.get(f"/api/note/1/picture/{data["links"][0]["picture_id"]}" , headers={
         "Authorization" : f"Bearer {t}"
     })
     assert response.status_code == 200
@@ -613,9 +614,161 @@ def test_picture_response(client , test_engine , upload_path , tmp_path) :
     assert response.status_code == 200
     data = response.json()
 
-    response = client.get(data["links"][0]["api_path"])
+    response = client.get(f"/api/note/2/picture/{data["links"][0]["picture_id"]}")
     assert response.status_code == 200
-    response = client.get(data["links"][0]["api_path"] , headers={
+    response = client.get(f"/api/note/2/picture/{data["links"][0]["picture_id"]}" , headers={
         "Authorization" : f"Bearer {t}"
     })
     assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+
+def test_picture_note_delete(client , test_engine , upload_path , tmp_path) :
+    (t , _) = admin_login(client , test_engine)
+
+    pathroot : Path = upload_path("note")
+
+    file_path = tmp_path / "1.png"
+        
+    image = Image.new(
+        "RGB",
+        (100, 100),
+        color="red",
+    )
+
+    image.save(file_path, format="PNG")
+
+    payload = {
+        "title" : "title",
+        "content" : "![alt text](https://www.baidu.com) ![alt test](https://127.0.0.1:8080)",
+        "is_public" : False
+    }
+
+    response = client.post("/api/note" , headers={
+        "Authorization" : f"Bearer {t}"
+    } , json=payload)
+    assert response.status_code == 204
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : data["links"][0]["link"]
+            },
+            files={
+                "picture": ("1.png", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 204
+
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : data["links"][1]["link"]
+            },
+            files={
+                "picture": ("1.png", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 204
+
+    # 尝试删除图片 1
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    with Session(test_engine) as db :
+        pic = db.execute(
+            select(NotePic).where(NotePic.id == data["links"][0]["picture_id"])
+        ).scalar_one_or_none()
+        assert pic is not None
+        file_path1 = pathroot / pic.path
+        assert file_path1.is_file()
+        
+        pic = db.execute(
+            select(NotePic).where(NotePic.id == data["links"][1]["picture_id"])
+        ).scalar_one_or_none()
+        assert pic is not None
+        file_path2 = pathroot / pic.path
+        assert file_path2.is_file()
+
+    response = client.delete(f"/api/note/1/picture/{data["links"][0]["picture_id"]}" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    with Session(test_engine) as db :
+        pic = db.execute(
+            select(NotePic).where(NotePic.id == data["links"][0]["picture_id"])
+        ).scalar_one_or_none()
+
+        assert pic is None
+        assert not file_path1.is_file()
+
+    # 重新上传图片 1
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    with file_path.open("rb") as file:
+        response = client.post(
+            "/api/note/1/picture",
+            headers={"Authorization": f"Bearer {t}"},
+            data={
+                "link" : data["links"][0]["link"]
+            },
+            files={
+                "picture": ("1.png", file, "image/png"),
+            },
+        )
+
+        assert response.status_code == 204
+
+    response = client.get("/api/note/1/picture" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 200
+    data = response.json()
+
+    # 尝试删除整个 note1 , 测试两个数据库条目和两个磁盘文件是否都消失
+    with Session(test_engine) as db :
+        pic = db.execute(
+            select(NotePic).where(NotePic.id == data["links"][0]["picture_id"])
+        ).scalar_one_or_none()
+        assert pic is not None
+        file_path1 = pathroot / pic.path
+        assert file_path1.is_file()
+        
+        pic = db.execute(
+            select(NotePic).where(NotePic.id == data["links"][1]["picture_id"])
+        ).scalar_one_or_none()
+        assert pic is not None
+        file_path2 = pathroot / pic.path
+        assert file_path2.is_file()
+
+    response = client.delete("/api/note/1" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    assert not file_path1.is_file()
+    assert not file_path2.is_file()
+
+    with Session(test_engine) as db :
+        pic = db.execute(
+            select(NotePic).where(NotePic.note_id == 1)
+        ).scalars().all()
+        assert len(pic) == 0
