@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { ref , watch , onUnmounted } from 'vue';
+    import { ref , watch , onUnmounted, useTemplateRef } from 'vue';
     import { useRoute } from 'vue-router';
     import { type NotePictureInfo } from '../../types/note';
     import { request } from '../../api/api';
@@ -118,6 +118,49 @@
             input.value = ""    // 这里的直接修改 value 不会触发 change 事件
         }
     }
+
+    // =================================================
+    // 删除图片部分
+
+    const delete_loading = ref<boolean>(false)
+    const delete_err = ref<string>("")
+
+    async function deletePicture(picture_id : number | null) {  // 这里实际不可能出现 picture_id 为 null 的情况
+        if (!data.value || !picture_id)
+            return
+
+        try {
+            delete_loading.value = true
+            delete_err.value = ""
+
+            await request<null>(`/api/note/${data.value.id}/picture/${picture_id}` , {
+                method : "DELETE"
+            } , true)
+            showToast("删除成功！" , false)
+            window.location.reload()
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "未知错误"
+            showToast(msg , true)
+            console.log(msg)
+            delete_err.value = msg
+        } finally {
+            delete_loading.value = false
+        }
+    }
+
+    const deletePictureDialog = useTemplateRef<HTMLDialogElement>("deletePictureDialog")
+    const pictureIDToBeDeleted = ref<number>(0)
+    function openDeletePictureDialog(picture_id : number | null) {
+        if (!picture_id)
+            return
+
+        pictureIDToBeDeleted.value = picture_id
+        deletePictureDialog.value?.showModal()
+    }
+    function closeDeletePictureDialog() {
+        deletePictureDialog.value?.close()
+    }
+
 </script>
 
 <template>
@@ -153,6 +196,12 @@
                     >
                 </label>
 
+                <button
+                    type="button"
+                    :disabled="link.status != 'Configured'"
+                    @click="openDeletePictureDialog(link.picture_id)"
+                >删除图片</button>
+
                 <img
                     v-if="(link.status == 'External' || link.status == 'Configured') && indexToUrlMap[index] != 'failed'"
                     :src="indexToUrlMap[index]"
@@ -168,6 +217,11 @@
         <MarkdownPreview :content="data.content" :auth="true"/>
     </div>
 
+    <dialog ref="deletePictureDialog">
+        <h2>是否确认删除该图片</h2>
+        <button @click="deletePicture(pictureIDToBeDeleted)" :disabled="delete_loading">确认</button>
+        <button @click="closeDeletePictureDialog()">取消</button>
+    </dialog>
 </template>
 
 <style lang="css" scoped>

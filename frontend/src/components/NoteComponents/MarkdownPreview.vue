@@ -12,7 +12,7 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
     import { defineProps, watch, onUnmounted , ref , computed } from 'vue';
     import { server_url } from '../../api/api';
     import { request } from '../../api/api';
-    import { showToast } from '../../utils/toastTrigger';
+    // import { showToast } from '../../utils/toastTrigger';
     import { renderMarkdown } from '../../utils/markdown';
 
     const props = defineProps<{
@@ -82,7 +82,10 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
                     }
                 } catch (error) {
                     const msg = error instanceof Error ? error.message : "未知错误"
-                    showToast(msg , true)
+                    // 移除是因为删除图片接口在删除磁盘文件和数据库条目后，不会更改正文内链接内容
+                    // 因此只要删除过图片，就会在之后每次进入配置页面时弹 404
+                    // 暂时禁用
+                    // showToast(msg , true)
                     console.log(msg)
                 }
             }
