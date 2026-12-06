@@ -6,6 +6,7 @@ from sqlalchemy import inspect , text
 from app.database import engine , SessionLocal
 from app.models.auth_models import User
 from app.models.project_models import TechTag , Project
+from app.models.note_models import Note
 from app.security import hash_password
 
 inspector = inspect(engine)
@@ -88,12 +89,22 @@ def seed() :
                 "project_id" : project_techtag["project_id"],
                 "techtag_id" : project_techtag["techtag_id"]
             })
+
+    notes = data["notes"]
+    with SessionLocal.begin() as db :
+        for note in notes :
+            note = Note(
+                title = note["title"],
+                content = note["content"],
+                is_public = note["is_public"]
+            )
+            db.add(note)
     
     print("导入种子数据成功 !")
 
     
 def print_usage() :
-    print("Usage : python -m app.scripts.init.init [--reset-only]")
+    print("Usage : python -m app.scripts.init [--reset-only]")
     print("Without arg '--reset-only' : Truncate and Seed ")
     print("With arg '--reset-only' : Truncate only ")
     print("Please prepare the seed data in seed.json")
