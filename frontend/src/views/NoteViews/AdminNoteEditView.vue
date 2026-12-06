@@ -1,11 +1,21 @@
 <script setup lang="ts">
     import BackButton from '../../components/BackButton.vue';
-    import { ref, watch , computed } from 'vue';
+    import { ref , watch , computed, onUnmounted } from 'vue';
     import { type PrivateDetailedNote } from '../../types/note.ts';
     import { request } from '../../api/api.ts';
     import { useRoute } from 'vue-router';
     import { showToast } from '../../utils/toastTrigger.ts';
     import { renderMarkdown } from '../../utils/markdown.ts';
+    import { server_url } from '../../api/api.ts';
+
+    let previewBlobURLs : string[] = []
+
+    onUnmounted(() => {
+        for (const blobUrl of previewBlobURLs)
+            URL.revokeObjectURL(blobUrl)
+
+        previewBlobURLs = []
+    })
 
     const textareaWrap = ref<"soft" | "off">("soft")
 
@@ -78,6 +88,62 @@
             submit_loading.value = false
         }
     }
+
+    // 这是最终的 markdown 预览 html 文本 , 是 RenderedContent 经过图片预取后得到的
+    const preview_html = ref<string>("")
+
+    // watch 的第二个函数 , 可以默认接受两个参数 : 新值和旧值
+    // 因此只写一个 html 参数表示接受 RenderedContent 变化后的新值
+    watch(
+        () => {
+            for (const blobUrl of previewBlobURLs)
+                URL.revokeObjectURL(blobUrl)
+
+            previewBlobURLs = []
+
+            return RenderedContent.value
+        },
+        async (html) => {
+            const dom = new DOMParser().parseFromString(html , "text/html") // 将 html 字符串转化为 dom 对象
+            const images = dom.querySelectorAll("img")                      // 筛选 <img> 标签
+
+            // 对每个 <img> 标签 , 判断如果是本站接口就执行预取生成 blob
+            for (const image of images) {
+                const src = image.getAttribute("src")
+                if (!src)
+                    continue
+
+                try {
+                    const backendUrl = new URL(server_url)
+                    const url = new URL(src, backendUrl)
+
+                    const isBackend = url.origin === backendUrl.origin
+                    const isPictureApi =
+                        /^\/api\/note\/\d+\/picture\/\d+$/.test(url.pathname)
+
+                    if (isBackend && isPictureApi){
+                        const blob = await request<Blob>(
+                            url.pathname,
+                            {},
+                            true,
+                            "blob"
+                        )
+
+                        const blobUrl = URL.createObjectURL(blob)
+                        image.setAttribute("src", blobUrl)
+                        previewBlobURLs.push(blobUrl)
+                    }
+                } catch (error) {
+                    const msg = error instanceof Error ? error.message : "未知错误"
+                    showToast(msg , true)
+                    console.log(msg)
+                }
+            }
+
+            preview_html.value = dom.body.innerHTML // 将 dom 对象再转化为 html 字符串存入预览
+        },
+        { immediate : true }
+    )
 </script>
 
 <template>
@@ -159,7 +225,7 @@
 
                     <div
                         class="markdown-body"
-                        v-html="RenderedContent"
+                        v-html="preview_html"
                         v-if="preview_on"
                     ></div>
                 </div>
