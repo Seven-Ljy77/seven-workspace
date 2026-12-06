@@ -1,15 +1,20 @@
 <script setup lang="ts">
     import { useRoute } from 'vue-router';
-    import { ref, watch } from 'vue';
+    import { ref, watch , computed } from 'vue';
     import { type PublicDetailedNote } from '../../types/note';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
     import BackButton from '../../components/BackButton.vue';
+    import { renderMarkdown } from '../../utils/markdown.ts';
 
     const route = useRoute()
     const note = ref<PublicDetailedNote | null>(null)
     const loading = ref<boolean>(false)
     const err = ref<string>("")
+
+    const mdRenderedContent = computed(() => {
+        return renderMarkdown(note.value?.content ?? "")
+    })
 
     watch(
         () => (route.params.id),
@@ -47,7 +52,8 @@
         <p>笔记创建时间 {{ note.created_at }}</p>
         <p>笔记修改时间 {{ note.updated_at }}</p>
 
-        <div>{{ note.content }}</div>
+        <!-- markdown 渲染后的正文 -->
+        <div class="markdown-body" v-html="mdRenderedContent"></div>
     </div>
 
 
