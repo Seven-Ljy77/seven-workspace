@@ -5,6 +5,7 @@
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
     import BackButton from '../../components/BackButton.vue';
+    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
 
     const route = useRoute()
     const loading = ref<boolean>(false)
@@ -158,6 +159,8 @@
                 </p>
             </li>
         </ul>
+
+        <MarkdownPreview :content="data.content" :auth="true"/>
     </div>
 
 </template>
