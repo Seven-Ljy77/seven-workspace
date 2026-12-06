@@ -2,7 +2,7 @@
 
 ## note 部分
 
-除公开列表、公开详情和公开笔记图片读取外，以下管理接口均要求管理员 Bearer Token。创建笔记固定为非公开；修改请求暂不携带并发检查时间。
+除公开列表、公开详情和公开笔记图片读取外，以下管理接口均要求管理员 Bearer Token。创建笔记必须显式传入 `is_public`，支持直接创建公开或非公开笔记；修改请求暂不携带并发检查时间。
 
 本文描述接口约定，不代表已通过运行测试或部署验收。当前不提供未引用图片查询接口。
 
@@ -17,7 +17,8 @@ header :
 body : 
 {
     "title" : str,
-    "content" : str
+    "content" : str,
+    "is_public" : bool
 }
 ```
 
@@ -150,10 +151,10 @@ body :
             "link" : str,
             "status" : status (Configured , External , PendingUpload),
 
-            "api_path" : null 或 str
-            // 这个字段只有在已经配置好图片之后才不为 null
-            // 返回请求这个对应图片的后端路径
-            // 前端根据这个获取图片来小尺寸展示充当略缩图
+            "picture_id" : null 或 int
+            // 每个条目都有此字段：Configured 时为当前笔记所属图片 ID，其他状态为 null
+            // Configured 时 link 即图片接口地址，可用于预览
+            // 删除图片时使用 picture_id 构造请求路径
         },
         {...},
         ...
