@@ -6,6 +6,7 @@ class CreateEssayRequest(BaseModel) :
 
     title : str
     content : str
+    is_public : bool
 
 class ModifyEssayRequest(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
@@ -54,7 +55,7 @@ class LinkItem(BaseModel) :
     alt : str
     link : str
     status : str # Configured , External , PendingUpload
-    api_path : str | None
+    picture_id : int | None
 
 class GetEssayLinkInfo(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
