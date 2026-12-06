@@ -45,23 +45,27 @@
         previewBlobURLs = []
     })
 
-    // 预取图片
+    // 提取预览图
     async function loadPicture() {
         if (!data.value)
             return
 
         for (const [index, link] of data.value.links.entries()) {
             if (link.status == "Configured") {
-                const blob = await request<Blob>(
-                    link.link,
-                    {},
-                    true,
-                    "blob"
-                )
+                try {
+                    const blob = await request<Blob>(
+                        link.link,
+                        {},
+                        true,
+                        "blob"
+                    )
 
-                const imageUrl = URL.createObjectURL(blob)
-                indexToUrlMap.value[index] = imageUrl
-                previewBlobURLs.push(imageUrl)
+                    const imageUrl = URL.createObjectURL(blob)
+                    indexToUrlMap.value[index] = imageUrl
+                    previewBlobURLs.push(imageUrl)
+                } catch (error) {
+                    indexToUrlMap.value[index] = "failed"
+                }
             }
             else
                 indexToUrlMap.value[index] = link.link
@@ -144,10 +148,14 @@
                 >
 
                 <img
-                    v-if="link.status == 'External' || link.status == 'Configured'"
+                    v-if="(link.status == 'External' || link.status == 'Configured') && indexToUrlMap[index] != 'failed'"
                     :src="indexToUrlMap[index]"
                     alt="预览图"
                 />
+
+                <p v-else-if="indexToUrlMap[index] === 'failed'">
+                    预览图获取失败
+                </p>
             </li>
         </ul>
     </div>
