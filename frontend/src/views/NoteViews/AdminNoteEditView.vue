@@ -7,6 +7,7 @@
     import { showToast } from '../../utils/toastTrigger.ts';
     import { renderMarkdown } from '../../utils/markdown.ts';
     import { server_url } from '../../api/api.ts';
+    import { RouterLink } from 'vue-router';
 
     let previewBlobURLs : string[] = []
 
@@ -185,6 +186,10 @@
             <div>
                 <h3>笔记修改时间</h3>
                 <input v-model="draft.updated_at" disabled>
+            </div>
+            
+            <div>
+                <RouterLink :to="`/admin/notes/${route.params.id}/picture`">配置当前笔记图片</RouterLink>
             </div>
 
             <div>

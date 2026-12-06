@@ -35,3 +35,15 @@ export type PrivateDetailedNote = {
     created_at : string,
     updated_at : string
 }
+
+export type NotePictureInfo = {
+    id : number,
+    title : string,
+    content : string,
+    links : {
+        alt : string,
+        link : string,
+        status : "PendingUpload" | "External" | "Configured",
+        picture_id : number | null
+    }[]
+}
