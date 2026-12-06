@@ -141,12 +141,17 @@
                 <!-- 上传成功后 reload 或重新挂载组件 -->
                 <!-- input file 元素自带 @click 打开文件选择框的属性 , 不需要手动加 @click -->
                 <!-- @change 监听文件是否改变 , 每次改变都要重新上传 -->
-                <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    :disabled="uploading"
-                    @change="selectPicture($event, link.link)"
-                >
+                <label class="upload-button" :class="{ disabled: uploading }">
+                    {{ uploading ? "上传中…" : "上传图片" }}
+
+                    <input
+                        class="file-input"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        :disabled="uploading"
+                        @change="selectPicture($event, link.link)"
+                    >
+                </label>
 
                 <img
                     v-if="(link.status == 'External' || link.status == 'Configured') && indexToUrlMap[index] != 'failed'"
@@ -198,4 +203,31 @@
         margin: 10px;
     }
 
+    .upload-button {
+        position: relative;
+        display: inline-block;
+        padding: 8px 14px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .upload-button:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .upload-button.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
 </style>
