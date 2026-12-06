@@ -1,6 +1,7 @@
 import sys
 import json
 from pathlib import Path
+import shutil
 from sqlalchemy import inspect , text
 
 from app.database import engine , SessionLocal
@@ -14,6 +15,7 @@ table_names = inspector.get_table_names(schema="public")
 
 if "alembic_version" in table_names :
     table_names.remove("alembic_version")
+
 
 def truncate() :
     print("即将清空数据库，将会清空以下表：")
@@ -34,6 +36,15 @@ def truncate() :
     else :
         print("已终止进程")
         exit(1)
+
+
+def clearUploadsFolder() :
+    print("即将清空 uploads 文件夹")
+    pathroot = Path(__file__).resolve().parent / "../../../uploads"
+    pathroot = pathroot.resolve()
+    if pathroot.exists():
+        shutil.rmtree(pathroot)
+    print("已清空 uploads 文件夹")
 
 def seed() :
     print("即将开始导入种子数据")
@@ -102,23 +113,26 @@ def seed() :
     
     print("导入种子数据成功 !")
 
-    
+
 def print_usage() :
     print("Usage : python -m app.scripts.init [--reset-only]")
-    print("Without arg '--reset-only' : Truncate and Seed ")
-    print("With arg '--reset-only' : Truncate only ")
+    print("Without arg '--reset-only' : Truncate , Clear uploads folder and Seed ")
+    print("With arg '--reset-only' : Truncate and Clear uploads folder only ")
     print("Please prepare the seed data in seed.json")
     exit(1)
+
 
 def main() :
     arglen = len(sys.argv)
     if arglen == 1 :
         truncate()
+        clearUploadsFolder()
         seed()
     elif arglen == 2 :
         if sys.argv[1] != "--reset-only" :
             print_usage()
         truncate()
+        clearUploadsFolder()
     else :
         print_usage()
 
