@@ -4,6 +4,7 @@
     import { type NotePictureInfo } from '../../types/note';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
+    import BackButton from '../../components/BackButton.vue';
 
     const route = useRoute()
     const loading = ref<boolean>(false)
