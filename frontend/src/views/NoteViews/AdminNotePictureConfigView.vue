@@ -82,8 +82,7 @@
 
     const uploading = ref<boolean>(false)
 
-    // 第二个参数是接口规则要求 , 在 body 部分上传原 link 字段
-    async function selectPicture(event: Event, originalLink: string) {
+    async function selectPicture(event: Event, originalAlt : string, originalLink: string) {
         // event.target 返回出发事件的元素 , 强转类型后才能访问 .files 字段
         const input = event.target as HTMLInputElement
         const file = input.files?.[0]
@@ -96,6 +95,7 @@
             // 构建表单
             const formData = new FormData()
             formData.append("link", originalLink)
+            formData.append("alt" , originalAlt)
             formData.append("picture", file)
 
             await request<null>(
@@ -192,7 +192,7 @@
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         :disabled="uploading"
-                        @change="selectPicture($event, link.link)"
+                        @change="selectPicture($event, link.alt , link.link)"
                     >
                 </label>
 
