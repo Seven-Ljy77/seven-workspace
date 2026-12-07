@@ -1,6 +1,7 @@
 from markdown_it import MarkdownIt
 
 md = MarkdownIt("commonmark", {"html": False})
+md.normalizeLink = lambda url: url   # 不对链接做 URL 编码，保留源码原样
 
 def extract_images_from_md(content: str) -> list[dict[str, str]]:
     """
