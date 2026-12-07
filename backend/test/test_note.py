@@ -396,7 +396,8 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : "./pic.png"
+                "link" : "./pic.png",
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.jpeg", file, "image/png"),
@@ -416,7 +417,8 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : "./pic.png"
+                "link" : "./pic.png",
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.jpeg", file, "image/png"),
@@ -437,7 +439,8 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : "./pic.png"
+                "link" : "./pic.png",
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.csv", file, "image/png"),
@@ -455,7 +458,7 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
     response = client.post(
         "/api/note/1/picture",
         headers={"Authorization": f"Bearer {t}"},
-        data={"link": "./pic.png"},
+        data={"link": "./pic.png" , "alt" : "alt text"},
         files={"picture": ("test.gif", buffer.getvalue(), "image/gif")},
     )
 
@@ -477,7 +480,8 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : "./pic.png"
+                "link" : "./pic.png",
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.jpeg", file, "image/png"),
@@ -502,7 +506,8 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : data["links"][0]["link"]
+                "link" : data["links"][0]["link"],
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.jpeg", file, "image/jpeg"),
@@ -564,7 +569,8 @@ def test_picture_response(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : data["links"][0]["link"]
+                "link" : data["links"][0]["link"],
+                "alt" : "note1"
             },
             files={
                 "picture": ("1.png", file, "image/png"),
@@ -599,7 +605,8 @@ def test_picture_response(client , test_engine , upload_path , tmp_path) :
             "/api/note/2/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : data["links"][0]["link"]
+                "link" : data["links"][0]["link"],
+                "alt" : "note2"
             },
             files={
                 "picture": ("1.png", file, "image/png"),
@@ -659,7 +666,8 @@ def test_picture_note_delete(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : data["links"][0]["link"]
+                "link" : data["links"][0]["link"],
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.png", file, "image/png"),
@@ -672,7 +680,8 @@ def test_picture_note_delete(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : data["links"][1]["link"]
+                "link" : data["links"][1]["link"],
+                "alt" : "alt test"
             },
             files={
                 "picture": ("1.png", file, "image/png"),
@@ -728,7 +737,8 @@ def test_picture_note_delete(client , test_engine , upload_path , tmp_path) :
             "/api/note/1/picture",
             headers={"Authorization": f"Bearer {t}"},
             data={
-                "link" : data["links"][0]["link"]
+                "link" : data["links"][0]["link"],
+                "alt" : "alt text"
             },
             files={
                 "picture": ("1.png", file, "image/png"),

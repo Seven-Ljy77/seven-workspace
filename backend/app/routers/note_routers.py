@@ -288,6 +288,7 @@ def get_note_link_info(
 )
 def configure_picture(
     note_id: int,
+    alt: str = Form(...),
     link: str = Form(...),
     picture: UploadFile = File(...),
     _: User = Depends(require_admin),
@@ -310,7 +311,7 @@ def configure_picture(
             detail="Note Not Existed"
         )
 
-    if not link or link not in note.content :
+    if not alt or not link or f"![{alt}]({link})" not in note.content :
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Picture Link Not Existed"
@@ -359,7 +360,7 @@ def configure_picture(
         db.add(pic)
         db.flush()
 
-        note.content = note.content.replace(link , f"/api/note/{note_id}/picture/{pic.id}")
+        note.content = note.content.replace(f"![{alt}]({link})" , f"![{alt}](/api/note/{note_id}/picture/{pic.id})")
 
         if old_pic is not None :
             db.delete(old_pic)
