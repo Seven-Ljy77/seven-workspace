@@ -21,7 +21,7 @@
     const createErr = ref<string>("")
 
     async function createNote() {
-        if (!title.value) {
+        if (!title.value.trim()) {
             showToast("笔记标题不能为空！" , true)
             return
         }
