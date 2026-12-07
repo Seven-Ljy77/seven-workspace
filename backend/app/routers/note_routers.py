@@ -256,11 +256,12 @@ def get_note_link_info(
             "picture_id" : None
         }
 
-        if link.startswith(f"/api/note/{note.id}/picture/") and link.removeprefix(f"/api/note/{note.id}/picture/").isdigit() : # 为本站 API 请求路径
+        pic_id = _get_notepic_id(note.id , link)
+        if pic_id is not None : # 为本站 API 请求路径
             pic = db.execute(
                 select(NotePic).where(
                     NotePic.note_id == note.id ,
-                    NotePic.id == int(link.removeprefix(f"/api/note/{note.id}/picture/"))
+                    NotePic.id == pic_id
                 )
             ).scalar_one_or_none()
 
@@ -320,9 +321,13 @@ def configure_picture(
     # 如果已经配置过了图片，则链接应该是请求接口形式，找到旧图片索引的 orm 对象
     old_pic = None
     old_pic_path = ""
-    if link.strip().startswith(f"/api/note/{note_id}/picture/") and link.strip().removeprefix(f"/api/note/{note_id}/picture/").isdigit() :
+    old_pic_id = _get_notepic_id(note_id , link)
+    if old_pic_id is not None :
         old_pic = db.execute(
-            select(NotePic).where(NotePic.note_id == note_id , NotePic.id == int(link.strip().removeprefix(f"/api/note/{note_id}/picture/")))
+            select(NotePic).where(
+                NotePic.note_id == note_id ,
+                NotePic.id == old_pic_id
+            )
         ).scalar_one_or_none()
 
         if old_pic is not None :
@@ -511,5 +516,18 @@ def _is_external_url(link: str) -> bool:
         )
     except ValueError:
         return False
+
+def _get_notepic_id(note_id : int , link : str) -> int | None :
+    """
+    判断一个 url 是否是本站图片接口
+    如果是的话，返回图片 id ，否则返回 None
+    """
+    if (
+        link.strip().startswith(f"/api/note/{note_id}/picture/") and
+        link.strip().removeprefix(f"/api/note/{note_id}/picture/").isdigit()
+    ) :
+        return int(link.strip().removeprefix(f"/api/note/{note_id}/picture/"))
+    else :
+        return None
 
 # ==============================================================
