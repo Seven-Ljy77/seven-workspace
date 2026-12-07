@@ -13,6 +13,11 @@
 
     const data = ref<NotePictureInfo | null>(null)
 
+    let previewBlobURLs : string[] = []
+    // 映射 , 将原 url 映射为预取获得的 blob url
+    // 为了防止覆盖原 data 的数据 , data 的数据要用来请求上传图片接口 , 不能被覆盖
+    const indexToUrlMap = ref<Record<number, string>>({})
+
     watch(
         () => route.params.id,
         () => loadNote(),
@@ -36,9 +41,6 @@
             loading.value = false
         }
     }
-
-    let previewBlobURLs : string[] = []
-    
 
     onUnmounted(() => {
         releaseBlob()
@@ -77,10 +79,6 @@
                 indexToUrlMap.value[index] = link.link
         }
     }
-
-    // 映射 , 将原 url 映射为预取获得的 blob url
-    // 为了防止覆盖原 data 的数据 , data 的数据要用来请求上传图片接口 , 不能被覆盖
-    const indexToUrlMap = ref<Record<number, string>>({})
 
     // =================================================================
     // 上传文件部分
