@@ -1,4 +1,4 @@
-www.desktop-pet.cn {
+www.seven-ljy.com {
     @api path /api /api/*
     handle @api {
         reverse_proxy backend:8000
@@ -16,7 +16,7 @@ www.desktop-pet.cn {
     }
 }
 
-todo.desktop-pet.cn {
+todo.seven-ljy.com {
     reverse_proxy todo-backend:8000
 
     log {
