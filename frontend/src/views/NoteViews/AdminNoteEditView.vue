@@ -1,12 +1,14 @@
 <script setup lang="ts">
     import BackButton from '../../components/BackButton.vue';
-    import { ref , watch } from 'vue';
+    import { ref , useTemplateRef, watch } from 'vue';
     import { type PrivateDetailedNote } from '../../types/note.ts';
     import { request } from '../../api/api.ts';
     import { useRoute } from 'vue-router';
     import { showToast } from '../../utils/toastTrigger.ts';
-    import { RouterLink } from 'vue-router';
+    import { useRouter } from 'vue-router';
     import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
+
+    const router = useRouter()
 
     const textareaWrap = ref<"soft" | "off">("soft")
 
@@ -45,9 +47,11 @@
     const submit_loading = ref<boolean>(false)
     const submit_err = ref<string>("")
 
-    async function submit() {
+    async function submit() : Promise<boolean> {
         if (!draft.value)
-            return
+            return false
+
+        let flag : boolean = false
 
         try {
             submit_loading.value = true
@@ -66,14 +70,41 @@
             } , true)
 
             showToast("保存成功！" , false)
+            flag = true
+            note.value = {...draft.value}
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
             submit_err.value = msg
             console.log(msg)
             showToast(msg , true)
+            flag = false
         } finally {
             submit_loading.value = false
+            return flag
         }
+    }
+
+    const confirmDialog = useTemplateRef("confirmDialog")
+
+    function configurePicture() {
+        if(!draft.value || !note.value)
+            return
+        
+        if (
+            draft.value.title == note.value.title &&
+            draft.value.content == note.value.content &&
+            draft.value.is_public == note.value.is_public
+        )
+            router.push(`/admin/notes/${route.params.id}/picture`)
+        else
+            confirmDialog.value?.showModal()
+    }
+
+    async function confirmYes() {
+        if (await submit())
+            router.push(`/admin/notes/${route.params.id}/picture`)
+        else
+            confirmDialog.value?.close() 
     }
 </script>
 
@@ -119,7 +150,10 @@
             </div>
             
             <div>
-                <RouterLink :to="`/admin/notes/${route.params.id}/picture`">配置当前笔记图片</RouterLink>
+                <button
+                    type="button"
+                    @click="configurePicture()"
+                >配置当前笔记图片</button>
             </div>
 
             <div>
@@ -168,7 +202,18 @@
         </form>
     </div>
     
-
+    <dialog ref="confirmDialog">
+        <p>当前笔记内容有修改，但还未保存，是否保存</p>
+        <button
+            type="button"
+            @click="confirmYes()"
+            :disabled="submit_loading"
+        >保存</button>
+        <button
+            type="button"
+            @click="confirmDialog?.close()"
+        >取消</button>
+    </dialog>
 
 </template>
 
