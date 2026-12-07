@@ -9,7 +9,7 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
 
 
 <script setup lang="ts">
-    import { defineProps, watch, onUnmounted , ref , computed } from 'vue';
+    import { watch, onUnmounted , ref , computed } from 'vue';
     import { server_url } from '../../api/api';
     import { request } from '../../api/api';
     // import { showToast } from '../../utils/toastTrigger';
