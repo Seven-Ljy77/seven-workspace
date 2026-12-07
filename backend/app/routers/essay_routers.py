@@ -236,11 +236,12 @@ def get_essay_link_info(
             "picture_id" : None
         }
 
-        if link.startswith(f"/api/essay/{essay.id}/picture/") and link.removeprefix(f"/api/essay/{essay.id}/picture/").isdigit() : # 为本站 API 请求路径
+        pic_id = _get_essaypic_id(essay.id , link)
+        if pic_id is not None : # 为本站 API 请求路径
             pic = db.execute(
                 select(EssayPic).where(
                     EssayPic.essay_id == essay.id ,
-                    EssayPic.id == int(link.removeprefix(f"/api/essay/{essay.id}/picture/"))
+                    EssayPic.id == pic_id
                 )
             ).scalar_one_or_none()
 
@@ -268,6 +269,7 @@ def get_essay_link_info(
 )
 def configure_picture(
     essay_id: int,
+    alt: str = Form(...),
     link: str = Form(...),
     picture: UploadFile = File(...),
     _: User = Depends(require_admin),
@@ -290,7 +292,7 @@ def configure_picture(
             detail="Essay Not Existed"
         )
 
-    if not link or link not in essay.content :
+    if not alt or not link or f"![{alt}]({link})" not in essay.content :
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Picture Link Not Existed"
@@ -299,9 +301,13 @@ def configure_picture(
     # 如果已经配置过了图片，则链接应该是请求接口形式，找到旧图片索引的 orm 对象
     old_pic = None
     old_pic_path = ""
-    if link.strip().startswith(f"/api/essay/{essay_id}/picture/") and link.strip().removeprefix(f"/api/essay/{essay_id}/picture/").isdigit() :
+    old_pic_id = _get_essaypic_id(essay_id , link)
+    if old_pic_id is not None :
         old_pic = db.execute(
-            select(EssayPic).where(EssayPic.essay_id == essay_id , EssayPic.id == int(link.strip().removeprefix(f"/api/essay/{essay_id}/picture/")))
+            select(EssayPic).where(
+                EssayPic.essay_id == essay_id ,
+                EssayPic.id == old_pic_id
+            )
         ).scalar_one_or_none()
 
         if old_pic is not None :
@@ -339,7 +345,7 @@ def configure_picture(
         db.add(pic)
         db.flush()
 
-        essay.content = essay.content.replace(link , f"/api/essay/{essay_id}/picture/{pic.id}")
+        essay.content = essay.content.replace(f"![{alt}]({link})" , f"![{alt}](/api/essay/{essay_id}/picture/{pic.id})")
 
         if old_pic is not None :
             db.delete(old_pic)
@@ -490,5 +496,16 @@ def _is_external_url(link: str) -> bool:
         )
     except ValueError:
         return False
+
+def _get_essaypic_id(essay_id : int , link : str) -> int | None :
+    """
+    判断一个 url 是否是本站图片接口
+    如果是的话，返回图片 id ，否则返回 None
+    """
+    prefix = f"/api/essay/{essay_id}/picture/"
+    link = link.strip()
+    if link.startswith(prefix) and link.removeprefix(prefix).isdigit() :
+        return int(link.removeprefix(prefix))
+    return None
 
 # ==============================================================
