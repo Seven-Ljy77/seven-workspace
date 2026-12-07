@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import BackButton from '../../components/BackButton.vue';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, useTemplateRef } from 'vue';
     import { type PrivateNote } from '../../types/note.ts';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
@@ -23,6 +23,44 @@
             loading.value = false
         }
     })
+
+    const deleteLoading = ref<boolean>(false)
+    const deleteErr = ref<string>("")
+
+    async function deleteNote(note_id : number) {
+        try {
+            deleteLoading.value = true
+            deleteErr.value = ""
+
+            await request<null>(`/api/note/${note_id}` , {
+                method : "DELETE"
+            } , true)
+
+            showToast("删除成功！" , false)
+            window.location.reload()
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "未知错误"
+            showToast(msg , true)
+            console.log(msg)
+            deleteErr.value = msg
+        } finally {
+            deleteLoading.value = false
+        }
+    }
+
+    const noteTitleToBeDeleted = ref<string>("")
+    const noteIDToBeDeleted = ref<number>(0)
+    const deleteNoteDialog = useTemplateRef("deleteDialog")
+
+    function openDeleteDialog(id : number , title : string) {
+        noteIDToBeDeleted.value = id
+        noteTitleToBeDeleted.value = title
+        deleteNoteDialog.value?.showModal()
+    }
+
+    function closeDeleteDialog() {
+        deleteNoteDialog.value?.close()
+    }
 </script>
 
 <template>
@@ -43,10 +81,29 @@
 
                 <p v-if="note.is_public">公开</p>
                 <p v-else>未公开</p>
+
+                <button
+                    type="button"
+                    @click="openDeleteDialog(note.id , note.title)"
+                >删除笔记</button>
             </li>
         </ul>
     </div>
 
+    <dialog ref="deleteDialog">
+        <p>确定要删除这篇笔记吗？</p>
+        <p>笔记名称：{{ noteTitleToBeDeleted }}</p>
+        <button
+            type="button"
+            @click="deleteNote(noteIDToBeDeleted)"
+            :disabled="deleteLoading"
+        >确认</button>
+        <button
+            type="button"
+            v-on:click="closeDeleteDialog()"
+            v-bind:disabled="deleteLoading"
+        >取消</button>
+    </dialog>
 
 </template>
 
