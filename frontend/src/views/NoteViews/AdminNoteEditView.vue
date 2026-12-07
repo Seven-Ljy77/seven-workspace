@@ -153,7 +153,6 @@
                 <div class="textarea-section">
                     <textarea
                         v-model="draft.content"
-                        rows="20"
                         placeholder="请输入 markdown 正文"
                         :wrap="textareaWrap"
                     ></textarea>
@@ -197,7 +196,7 @@
     textarea {
         box-sizing: border-box;
         width: 100%;
-        resize: vertical;
+        resize: none;
         font-family: Consolas, monospace;
         line-height: 1.6;
     }
@@ -205,11 +204,18 @@
     .textarea-section {
         display: flex;
         flex-direction: row;
+        align-items: flex-start;    /* 不让两边互相拉伸，高度只由下面的 --editor-height 决定 */
+        --editor-height: 32rem;     /* 输入框和预览区共用的高度，超出则出现上下滚动条 */
     }
 
     .textarea-section > textarea ,
     .textarea-section > div {
+        box-sizing: border-box;
+        flex: 1 1 0;
+        min-width: 0;
+        height: var(--editor-height);
         margin: 10px;
         border: 1px solid black;
+        overflow-y: auto;
     }
 </style>
