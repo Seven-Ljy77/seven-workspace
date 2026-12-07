@@ -70,6 +70,8 @@
         <BackButton />
     </div>
 
+    <RouterLink to="/admin/notes/new">新建笔记</RouterLink>
+
     <p v-if="loading">加载中</p>
     <p v-else-if="err != ''">{{ err }}</p>
     <p v-else-if="noteList.length == 0">暂无笔记</p>

@@ -3,6 +3,7 @@ import NoteDetailView from "../views/NoteViews/NoteDetailView.vue";
 import AdminNoteListView from "../views/NoteViews/AdminNoteListView.vue";
 import AdminNoteEditView from "../views/NoteViews/AdminNoteEditView.vue";
 import AdminNotePictureConfigView from "../views/NoteViews/AdminNotePictureConfigView.vue";
+import AdminNoteCreateView from "../views/NoteViews/AdminNoteCreateView.vue";
 
 const routes = [
     {
@@ -24,6 +25,10 @@ const routes = [
     {
         path : "/admin/notes/:id/picture",
         component : AdminNotePictureConfigView
+    },
+    {
+        path : "/admin/notes/new",
+        component : AdminNoteCreateView
     }
 ]
 
