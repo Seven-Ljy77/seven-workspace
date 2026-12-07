@@ -80,8 +80,8 @@
             flag = false
         } finally {
             submit_loading.value = false
-            return flag
         }
+        return flag
     }
 
     const confirmDialog = useTemplateRef("confirmDialog")
