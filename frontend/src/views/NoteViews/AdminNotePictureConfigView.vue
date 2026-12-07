@@ -20,6 +20,7 @@
     )
 
     async function loadNote() {
+        releaseBlob()
         try {
             loading.value = true
             err.value = ""
@@ -40,11 +41,15 @@
     
 
     onUnmounted(() => {
+        releaseBlob()
+    })
+
+    function releaseBlob() {
         for (const blobUrl of previewBlobURLs)
             URL.revokeObjectURL(blobUrl)
 
         previewBlobURLs = []
-    })
+    }
 
     // 提取预览图
     async function loadPicture() {
@@ -108,8 +113,7 @@
             )
 
             showToast("上传成功！" , false)
-
-            window.location.reload()
+            loadNote()
         } catch (error) {
             const msg = error instanceof Error ? error.message : "上传失败"
             showToast(msg, true)
@@ -137,7 +141,7 @@
                 method : "DELETE"
             } , true)
             showToast("删除成功！" , false)
-            window.location.reload()
+            loadNote()
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
             showToast(msg , true)
@@ -145,6 +149,7 @@
             delete_err.value = msg
         } finally {
             delete_loading.value = false
+            closeDeletePictureDialog()
         }
     }
 

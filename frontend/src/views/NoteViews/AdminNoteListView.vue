@@ -37,7 +37,7 @@
             } , true)
 
             showToast("删除成功！" , false)
-            window.location.reload()
+            noteList.value = noteList.value.filter(note => note.id !== note_id)
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
             showToast(msg , true)
@@ -45,6 +45,7 @@
             deleteErr.value = msg
         } finally {
             deleteLoading.value = false
+            closeDeleteDialog()
         }
     }
 
