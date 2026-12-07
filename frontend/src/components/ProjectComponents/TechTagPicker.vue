@@ -1,5 +1,6 @@
 <!-- 用于在管理员修改项目页渲染标签，以按钮形式渲染 -->
-<!-- frontend\src\components\AdminProjectEdit.vue -->
+<!-- frontend\src\views\ProjectViews\AdminProjectCreateView.vue -->
+<!-- frontend\src\views\ProjectViews\AdminProjectEditView.vue -->
 
 <script setup lang="ts">
     import { onMounted , ref } from 'vue';
