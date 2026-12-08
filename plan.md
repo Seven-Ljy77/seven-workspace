@@ -25,7 +25,7 @@ Seven's Workspace 是个人数字空间，用于展示技术作品、记录生�
 | 阶段 | 目标 | 范围 |
 | --- | --- | --- |
 | 第一阶段（已完成并部署） | 项目整理与发布 | 项目信息、完成情况、公开状态、技术栈标签、公开展示和后台管理 |
-| 第二阶段（后端本轮收尾，note 前端已完成，essay 前端待开发） | 笔记与杂谈 | 独立管理、Markdown 编辑与阅读、图片配置、公开状态控制 |
+| 第二阶段（后端本轮收尾，note、essay 前端均已完成） | 笔记与杂谈 | 独立管理、Markdown 编辑与阅读、图片配置、公开状态控制 |
 | 第三阶段（暂定） | 影像与个人记录 | 相册、游戏截图、成就，处理图片存储与展示 |
 | 第四阶段（暂定） | 持续完善 | 根据实际内容增加搜索、筛选，完善视觉与体验 |
 
@@ -273,7 +273,7 @@ note 前缀为 `/api/note`，essay 前缀为 `/api/essay`。除 note 标题去�
 - `src/routers/main.ts` 汇总路由，项目业务在 `routers/project.ts`；note、essay 可按业务增加独立路由文件。
 - 现有项目请求主要写在 view 中；第二阶段先新增 note 类型与基本 API 函数，不要求迁移或重构第一阶段。
 - 复用 `BackButton.vue`、Toast 和现有页面样式。颜色变量与布局位于 `App.vue`，全局基础样式位于 `style.css`，多数页面样式为 scoped CSS。
-- note 前端已完成：类型在 `types/note.ts`，路由在 `routers/note.ts`，页面在 `views/NoteViews/`（公开列表、详情，后台列表、新建、编辑、图片配置），请求直接写在 view 中，未单独建 `api/note.ts`；Markdown 渲染使用 markdown-it，`MarkdownPreview.vue` 负责预览与私有图片预取。样式已重写，时间显示统一使用 `utils/formatTime.ts` 的 `formatDateTime`。essay 前端尚无类型、页面与路由，可复用上述编辑、渲染与图片能力。
+- note 前端已完成：类型在 `types/note.ts`，路由在 `routers/note.ts`，页面在 `views/NoteViews/`（公开列表、详情，后台列表、新建、编辑、图片配置），请求直接写在 view 中，未单独建 `api/note.ts`；Markdown 渲染使用 markdown-it，`MarkdownPreview.vue` 负责预览与私有图片预取。样式已重写，时间显示统一使用 `utils/formatTime.ts` 的 `formatDateTime`。essay 前端同样已完成：类型 `types/essay.ts`、路由 `routers/essay.ts`、页面 `views/EssayViews/`，由 note 页面按同结构生成，与 note 共用 `MarkdownPreview.vue`；新建、编辑时标题为空会用 `utils/formatTime.ts` 的 `todayTitle()` 补为当天日期。note 与 essay 页面及 scoped CSS 大量重复，后续改样式需两边同步。
 
 ### 后续分步实施顺序
 
@@ -284,5 +284,5 @@ note 前缀为 `/api/note`，essay 前缀为 `/api/essay`。除 note 标题去�
 3. （已完成）实现可复用 Markdown 编辑、浏览器本地 `.md` 导入、预览和安全只读渲染，接入 note 创建与编辑。
 4. （已完成）为请求封装增加 Blob 支持并复用认证刷新；实现本站私有图片加载、重复图片复用及 Blob URL 释放。
 5. （已完成）实现 note 图片配置页面与上传、单图删除提示；成功上传后默认 reload。
-6. **当前下一个任务**：实现独立 essay 类型、接口和管理页面，复用公共编辑、渲染和图片能力；空标题在前端提交前补为日期标题。
+6. （已完成）实现独立 essay 类型、接口和管理页面，复用公共编辑、渲染和图片能力；空标题在前端提交前补为日期标题。
 7. 随前端任务执行必要的构建与浏览器联调；发现实际后端问题时定向处理。推送和部署另行授权，不自动执行。
