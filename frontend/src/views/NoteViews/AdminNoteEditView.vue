@@ -5,6 +5,7 @@
     import { request } from '../../api/api.ts';
     import { useRoute } from 'vue-router';
     import { showToast } from '../../utils/toastTrigger.ts';
+    import { formatDateTime } from '../../utils/formatTime';
     import { useRouter } from 'vue-router';
     import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
 
@@ -203,12 +204,12 @@
 
             <div>
                 <h3>笔记创建时间</h3>
-                <input v-model="draft.created_at" disabled>
+                <input :value="formatDateTime(draft.created_at)" disabled>
             </div>
 
             <div>
                 <h3>笔记修改时间</h3>
-                <input v-model="draft.updated_at" disabled>
+                <input :value="formatDateTime(draft.updated_at)" disabled>
             </div>
             
             <div>

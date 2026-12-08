@@ -6,6 +6,7 @@
     import TechTagPicker from '../../components/ProjectComponents/TechTagPicker.vue';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
+    import { formatDateTime } from '../../utils/formatTime';
 
     const route = useRoute()
     const project = ref<PrivateDetailedProject | null>(null)
@@ -138,12 +139,12 @@
 
             <div>
                 <h3>项目创建时间</h3>
-                <input v-model="project.created_at" disabled>
+                <input :value="formatDateTime(project.created_at)" disabled>
             </div>
 
             <div>
                 <h3>项目修改时间</h3>
-                <input v-model="project.updated_at" disabled>
+                <input :value="formatDateTime(project.updated_at)" disabled>
             </div>
 
             <div>

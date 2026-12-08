@@ -7,6 +7,7 @@
     import TechTag from '../../components/ProjectComponents/TechTag.vue';
     import { RouterLink } from 'vue-router';
     import { showToast } from '../../utils/toastTrigger.ts';
+    import { formatDateTime } from '../../utils/formatTime';
 
     const route = useRoute()
     const project = ref<PublicDetailedProject | null>(null)
@@ -56,8 +57,8 @@
         <a v-if="project.demo_url" v-bind:href="project.demo_url">{{ `项目演示地址：${project.demo_url}` }}</a>
         <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
         <p v-if="project.progress_note">{{ `项目进展说明：${project.progress_note}` }}</p>
-        <p v-if="project.created_at">{{ `项目创建时间：${project.created_at}` }}</p>
-        <p v-if="project.updated_at">{{ `项目修改时间：${project.updated_at}` }}</p>
+        <p v-if="project.created_at">{{ `项目创建时间：${formatDateTime(project.created_at)}` }}</p>
+        <p v-if="project.updated_at">{{ `项目修改时间：${formatDateTime(project.updated_at)}` }}</p>
         <TechTag v-bind:techtags="project.project_techtags"/>
     </div>
 </template>

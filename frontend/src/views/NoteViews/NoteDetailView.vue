@@ -4,6 +4,7 @@
     import { type PublicDetailedNote } from '../../types/note';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
+    import { formatDateTime } from '../../utils/formatTime';
     import BackButton from '../../components/BackButton.vue';
     import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
 
@@ -45,8 +46,8 @@
     <p v-else-if="err != ''">{{ err }}</p>
     <div v-else-if="note">
         <p>{{ note.title }}</p>
-        <p>笔记创建时间 {{ note.created_at }}</p>
-        <p>笔记修改时间 {{ note.updated_at }}</p>
+        <p>笔记创建时间 {{ formatDateTime(note.created_at) }}</p>
+        <p>笔记修改时间 {{ formatDateTime(note.updated_at) }}</p>
 
         <!-- markdown 渲染后的正文 -->
         <MarkdownPreview :content="note.content" :auth="false" />
