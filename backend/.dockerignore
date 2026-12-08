@@ -7,3 +7,4 @@
 !.env.example
 test/uploads/
 test/tmp/
+uploads/

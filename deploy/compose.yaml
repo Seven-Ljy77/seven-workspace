@@ -8,6 +8,8 @@ services:
       context: ../backend
     env_file:
       - ../backend/.env
+    volumes:
+      - uploads:/services/uploads
 
   db:
     image: postgres:17
@@ -33,6 +35,7 @@ services:
       - to-do-list-multi-platform
 
 volumes:
+  uploads:
   pgdata:
   caddy_data:
   caddy_config:
