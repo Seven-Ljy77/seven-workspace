@@ -13,3 +13,8 @@ export function formatDateTime(value: string | null | undefined): string {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
         + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
+
+// 杂谈标题为空时使用的默认标题 : 当天日期 , 如 2026-12-08
+export function todayTitle(): string {
+    return formatDateTime(new Date().toISOString()).slice(0, 10)
+}

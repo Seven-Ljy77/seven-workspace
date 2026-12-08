@@ -9,6 +9,7 @@ import AdminHomeView from "../views/AdminHomeView.vue";
 
 import project_routes from "./project.ts";
 import note_routes from "./note.ts"
+import essay_routes from "./essay.ts"
 
 let routes = [
     {
@@ -39,6 +40,7 @@ let routes = [
 
 routes = routes.concat(project_routes)
 routes = routes.concat(note_routes)
+routes = routes.concat(essay_routes)
 
 const router = createRouter({
     history : createWebHistory(),
