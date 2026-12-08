@@ -51,5 +51,12 @@
             "project_id" : 1,
             "techtag_id" : 3
         }
+    ],
+    "notes" : [
+        {
+            "title" : "PyTorch_Learning",
+            "content" : "# PyTorch_Learning\n## Part A\n![alt text 1](http://127.0.0.1:8000)\n![alt text 2](https://www.baidu.com/img/PCtm_d9c8750bed0b3c7d089fa7d55720d6cf.png)\n![alt test 3](./a.png)",
+            "is_public" : true
+        }
     ]
 }

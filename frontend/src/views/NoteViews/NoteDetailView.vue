@@ -1,0 +1,121 @@
+<script setup lang="ts">
+    import { useRoute } from 'vue-router';
+    import { ref, watch } from 'vue';
+    import { type PublicDetailedNote } from '../../types/note';
+    import { request } from '../../api/api';
+    import { showToast } from '../../utils/toastTrigger';
+    import { formatDateTime } from '../../utils/formatTime';
+    import BackButton from '../../components/BackButton.vue';
+    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
+
+    const route = useRoute()
+    const note = ref<PublicDetailedNote | null>(null)
+    const loading = ref<boolean>(false)
+    const err = ref<string>("")
+
+    watch(
+        () => route.params.id,
+        () => loadNote(),
+        { immediate : true }
+    )
+
+    async function loadNote() {
+        note.value = null
+        try {
+            err.value = ""
+            loading.value = true
+            note.value = await request<PublicDetailedNote>(`/api/note/${route.params.id}`)
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "未知错误"
+            console.log(msg)
+            err.value = msg
+            showToast(msg , true)
+        } finally {
+            loading.value = false
+        }
+    }
+</script>
+
+<template>
+    <div class="page-heading">
+        <h1>笔记详情</h1>
+        <BackButton />
+    </div>
+    
+    <p class="page-state" v-if="loading">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
+    <div class="note-article" v-else-if="note">
+        <p class="note-title">{{ note.title }}</p>
+        <p class="note-meta">笔记创建时间 {{ formatDateTime(note.created_at) }}</p>
+        <p class="note-meta">笔记修改时间 {{ formatDateTime(note.updated_at) }}</p>
+
+        <!-- markdown 渲染后的正文 -->
+        <MarkdownPreview class="note-body" :content="note.content" :auth="false" />
+    </div>
+
+
+</template>
+
+<style lang="css" scoped>
+    .page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .page-heading h1 {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.65rem, 4vw, 2.3rem);
+        line-height: 1.2;
+        letter-spacing: -.025em;
+    }
+
+    .page-state {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        padding: 1rem 1.25rem;
+        color: var(--muted);
+    }
+    .page-error {
+        color: #a22235;
+    }
+
+    /* 文章卡片：标题、时间、正文放在同一张卡片里，限制宽度以保证阅读行宽 */
+    .note-article {
+        box-sizing: border-box;
+        max-width: 56rem;
+        padding: clamp(1.25rem, 4vw, 2.25rem);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+    }
+    .note-title {
+        margin: 0 0 .6rem;
+        color: var(--ink);
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        font-weight: 750;
+        line-height: 1.3;
+        letter-spacing: -.02em;
+    }
+    .note-meta {
+        display: inline-block;
+        margin: 0 1.25rem .2rem 0;
+        color: var(--muted);
+        font-size: .85rem;
+    }
+    .note-body {
+        margin-top: 1.1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--line);
+    }
+</style>

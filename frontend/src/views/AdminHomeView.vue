@@ -11,6 +11,8 @@
     <RouterLink class="link" to="/admin/users">用户管理</RouterLink>
     <RouterLink class="link" to="/admin/projects">项目管理</RouterLink>
     <RouterLink class="link" to="/admin/techtags">标签管理</RouterLink>
+    <RouterLink class="link" to="/admin/notes">笔记管理</RouterLink>
+    <RouterLink class="link" to="/admin/essays">杂谈管理</RouterLink>
 </template>
 
 <style lang="css" scoped>

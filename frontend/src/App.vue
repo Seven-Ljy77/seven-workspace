@@ -72,6 +72,8 @@
     <header>
         <RouterLink class="website-name" to="/"><span>Seven's Workspace</span></RouterLink>
         <div class="link-section">
+            <RouterLink class="link" to="/essays">杂谈</RouterLink>
+            <RouterLink class="link" to="/notes">笔记</RouterLink>
             <RouterLink class="link" to="/projects">项目</RouterLink>
             <RouterLink class="link" to="/login" v-if="currentUser == null">登录</RouterLink>
             <RouterLink class="link" to="/register" v-if="currentUser == null" v-show="false">注册</RouterLink>
@@ -118,6 +120,9 @@
         padding: .85rem max(1rem, calc((100% - 72rem) / 2));
         border-bottom: 1px solid var(--line);
         background: #fff;
+        position: sticky;       /* 页眉吸顶 , 内容滚动时始终可见 */
+        top: 0;
+        z-index: 5;             /* 低于 Toast 的 z-index: 10 , 避免遮住提示 */
     }
     .website-name {
         color: var(--ink);
@@ -180,6 +185,9 @@
         border-top: 1px solid var(--line);
         font-size: .875rem;
         color: var(--muted);
+        position: sticky;       /* 页脚吸底 , 内容滚动时始终可见 */
+        bottom: 0;
+        z-index: 5;
     }
     footer > p {
         margin: 0;

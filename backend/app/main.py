@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.project_routers import router as project_router
 from app.routers.auth_routers import router as auth_router
+from app.routers.note_routers import router as note_router
+from app.routers.essay_routers import router as essay_router
 
 app = FastAPI()
 app.add_middleware(
@@ -15,3 +17,5 @@ app.add_middleware(
 
 app.include_router(project_router)
 app.include_router(auth_router)
+app.include_router(note_router)
+app.include_router(essay_router)

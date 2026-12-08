@@ -1,6 +1,7 @@
 <!-- 用于在项目列表页(管理员/公开) 渲染标签，只渲染文字 -->
-<!-- frontend\src\components\AdminProjectList.vue -->
-<!-- frontend\src\components\ProjectList.vue -->
+<!-- frontend\src\views\ProjectViews\AdminProjectListView.vue -->
+<!-- frontend\src\views\ProjectViews\ProjectListView.vue -->
+<!-- frontend\src\views\ProjectViews\ProjectDetailView.vue -->
 
 <script setup lang="ts">
     defineProps<{

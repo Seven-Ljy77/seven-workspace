@@ -8,3 +8,7 @@ __pycache__/
 
 # 环境变量
 .env
+
+# 测试临时目录
+uploads/
+tmp/

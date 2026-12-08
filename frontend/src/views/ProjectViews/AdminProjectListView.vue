@@ -4,7 +4,7 @@
     import { type PrivateProject } from '../../types/project';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
-    import AdminProjectList from '../../components/AdminProjectList.vue';
+    import TechTag from '../../components/ProjectComponents/TechTag.vue';
     import { RouterLink } from 'vue-router';
     
     const PrivateProjectList = ref<PrivateProject[]>([])
@@ -34,9 +34,9 @@
     const deleteDialog = useTemplateRef<HTMLDialogElement>("deleteDialog")
     const deletedProjectId = ref<number>(0)
     const deletedProjectTitle = ref<string>("")
-    function handleDeleteEmit(payload : {id : number , title : string}) {
-        deletedProjectId.value = payload.id
-        deletedProjectTitle.value = payload.title
+    function openDeleteDialog(id : number , title : string) {
+        deletedProjectId.value = id
+        deletedProjectTitle.value = title
         
         deleteDialog.value?.showModal()
     }
@@ -84,10 +84,15 @@
     <p class="page-state" v-else-if="PrivateProjectList.length == 0">暂无项目</p>
     <ol v-else>
         <li v-for="project in PrivateProjectList">
-            <AdminProjectList
-                v-bind:project="project"
-                v-on:delete="handleDeleteEmit"
-            />
+            <h2><RouterLink v-bind:to="`/admin/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
+            <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
+            <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
+            <p class="project-status">{{ `项目公开状态：${project.is_public ? '公开' : '未公开'}` }}</p>
+            <TechTag v-bind:techtags="project.project_techtags"/>
+            <button class="danger"
+                type="button"
+                v-on:click="openDeleteDialog(project.id , project.title)"
+            >删除项目</button>
         </li>
     </ol>
 
@@ -160,6 +165,39 @@
         box-shadow: 0 6px 22px #183b5b0a;
         min-width: 0;
         padding: clamp(1rem, 3vw, 1.5rem);
+    }
+    li h2 {
+        margin: 0 0 .6rem;
+        font-size: 1.3rem;
+        line-height: 1.35;
+    }
+    li h2 a {
+        color: var(--ink);
+        text-decoration: none;
+        text-underline-offset: .18em;
+    }
+    li h2 a:hover {
+        text-decoration: underline;
+    }
+    li h2 a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    li p {
+        margin: .4rem 0;
+        color: var(--muted);
+    }
+    li .project-status {
+        display: inline-block;
+        margin: .45rem .45rem .45rem 0;
+        padding: .18rem .6rem;
+        border-radius: 99px;
+        color: #25486e;
+        background: #eaf3ff;
+        font-size: .875rem;
+    }
+    li button.danger {
+        margin-top: .8rem;
     }
     .page-state {
         background: #fff;
