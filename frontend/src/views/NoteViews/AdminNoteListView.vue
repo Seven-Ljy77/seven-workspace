@@ -70,22 +70,24 @@
         <BackButton />
     </div>
 
-    <RouterLink to="/admin/notes/new">新建笔记</RouterLink>
+    <RouterLink class="create-link" to="/admin/notes/new">新建笔记</RouterLink>
 
-    <p v-if="loading">加载中</p>
-    <p v-else-if="err != ''">{{ err }}</p>
-    <p v-else-if="noteList.length == 0">暂无笔记</p>
+    <p class="page-state" v-if="loading">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
+    <p class="page-state" v-else-if="noteList.length == 0">暂无笔记</p>
     <div v-else>
-        <ul>
-            <li v-for="note in noteList">
+        <ul class="note-list">
+            <li class="note-item" v-for="note in noteList">
                 <RouterLink
+                    class="note-link"
                     :to="`/admin/notes/${note.id}`"
                 >{{ note.title }}</RouterLink>
 
-                <p v-if="note.is_public">公开</p>
-                <p v-else>未公开</p>
+                <p class="note-status is-public" v-if="note.is_public">公开</p>
+                <p class="note-status" v-else>未公开</p>
 
                 <button
+                    class="danger"
                     type="button"
                     @click="openDeleteDialog(note.id , note.title)"
                 >删除笔记</button>
@@ -97,6 +99,7 @@
         <p>确定要删除这篇笔记吗？</p>
         <p>笔记名称：{{ noteTitleToBeDeleted }}</p>
         <button
+            class="danger"
             type="button"
             @click="deleteNote(noteIDToBeDeleted)"
             :disabled="deleteLoading"
@@ -131,4 +134,156 @@
         letter-spacing: -.025em;
     }
 
+    .create-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .95rem;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .create-link:hover {
+        background: #16487f;
+    }
+    .create-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+    .page-state {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        padding: 1rem 1.25rem;
+        color: var(--muted);
+    }
+    .page-error {
+        color: #a22235;
+    }
+
+    /* 笔记列表：一行一张卡片 [ 标题 | 公开状态 | 删除 ] , 窄屏时自动换行 */
+    .note-list {
+        display: grid;
+        gap: .75rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    .note-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem 1rem;
+        min-width: 0;
+        padding: .85rem 1.25rem;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 6px 22px #183b5b0a;
+    }
+    .note-link {
+        flex: 1 1 12rem;
+        min-width: 0;
+        color: var(--ink);
+        font-size: 1.05rem;
+        font-weight: 650;
+        line-height: 1.5;
+        text-decoration: none;
+    }
+    .note-link:hover {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: .18em;
+    }
+    .note-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+    /* 公开状态药丸 : 公开是绿色 , 未公开是灰色 */
+    .note-status {
+        margin: 0;
+        padding: .18rem .7rem;
+        border-radius: 99px;
+        background: #eef1f5;
+        color: #5a6b7d;
+        font-size: .85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .note-status.is-public {
+        background: #e3f5ea;
+        color: #1c6b3a;
+    }
+
+    /* 按钮 : 只作用于列表卡片和对话框 , 不影响返回按钮 */
+    .note-item button,
+    dialog button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .note-item button:hover:not(:disabled),
+    dialog button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    .note-item button:focus-visible,
+    dialog button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .note-item button:disabled,
+    dialog button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+    .note-item button.danger,
+    dialog button.danger {
+        border-color: #efc3ca;
+        background: #fff2f3;
+        color: #a22235;
+    }
+    .note-item button.danger:hover:not(:disabled),
+    dialog button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
+    }
+
+    /* 删除确认框 */
+    dialog {
+        box-sizing: border-box;
+        width: min(28rem, calc(100% - 2rem));
+        padding: clamp(1rem, 4vw, 1.65rem);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 12px 40px #183b5b33;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+        background: #13243b88;
+    }
+    dialog p {
+        margin: 0 0 .85rem;
+    }
+    dialog button {
+        margin: .45rem .35rem 0 0;
+    }
 </style>

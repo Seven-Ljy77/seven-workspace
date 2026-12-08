@@ -104,5 +104,169 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
 </template>
 
 <style lang="css" scoped>
+    /*
+     * markdown 渲染结果是 v-html 插入的 , 里面的元素没有 scoped 属性 ,
+     * 所以所有子元素选择器都必须用 :deep() 包起来
+     * 本组件只负责正文排版 , 外框 ( 卡片 , 边框 , 高度 ) 由使用它的页面决定
+     */
+    .markdown-body {
+        min-width: 0;
+        color: var(--ink);
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+    .markdown-body > :deep(:first-child) {
+        margin-top: 0;
+    }
+    .markdown-body > :deep(:last-child) {
+        margin-bottom: 0;
+    }
 
+    /* 标题 */
+    .markdown-body :deep(h1),
+    .markdown-body :deep(h2),
+    .markdown-body :deep(h3),
+    .markdown-body :deep(h4),
+    .markdown-body :deep(h5),
+    .markdown-body :deep(h6) {
+        margin: 1.8em 0 .7em;
+        color: var(--ink);
+        font-weight: 750;
+        line-height: 1.35;
+        letter-spacing: -.01em;
+    }
+    .markdown-body :deep(h1) {
+        padding-bottom: .35em;
+        border-bottom: 1px solid var(--line);
+        font-size: 1.85rem;
+    }
+    .markdown-body :deep(h2) {
+        padding-bottom: .3em;
+        border-bottom: 1px solid var(--line);
+        font-size: 1.5rem;
+    }
+    .markdown-body :deep(h3) {
+        font-size: 1.25rem;
+    }
+    .markdown-body :deep(h4) {
+        font-size: 1.1rem;
+    }
+    .markdown-body :deep(h5),
+    .markdown-body :deep(h6) {
+        color: var(--muted);
+        font-size: 1rem;
+    }
+
+    /* 段落 , 列表 */
+    .markdown-body :deep(p) {
+        margin: 0 0 1em;
+    }
+    .markdown-body :deep(ul),
+    .markdown-body :deep(ol) {
+        margin: 0 0 1em;
+        padding-left: 1.6em;
+    }
+    .markdown-body :deep(li) {
+        margin: .25em 0;
+    }
+    .markdown-body :deep(li > ul),
+    .markdown-body :deep(li > ol) {
+        margin: .25em 0;
+    }
+    .markdown-body :deep(li::marker) {
+        color: var(--accent);
+    }
+
+    /* 链接 */
+    .markdown-body :deep(a) {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+    .markdown-body :deep(a:hover) {
+        color: #16487f;
+    }
+
+    /* 行内代码 */
+    .markdown-body :deep(code) {
+        padding: .15em .4em;
+        border-radius: 5px;
+        background: #eaf1f9;
+        color: #14406f;
+        font-family: Consolas, "SFMono-Regular", "Cascadia Mono", monospace;
+        font-size: .88em;
+    }
+
+    /* 代码块：深色背景 , 过长的行在块内部横向滚动 , 不撑宽页面 */
+    .markdown-body :deep(pre) {
+        box-sizing: border-box;
+        max-width: 100%;
+        margin: 0 0 1.2em;
+        padding: 1rem 1.15rem;
+        overflow-x: auto;
+        border-radius: 12px;
+        background: #13243b;
+        color: #e4ecf6;
+        line-height: 1.65;
+    }
+    .markdown-body :deep(pre code) {
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font-size: .9rem;
+        overflow-wrap: normal;
+        white-space: pre;
+    }
+
+    /* 引用 */
+    .markdown-body :deep(blockquote) {
+        margin: 0 0 1.1em;
+        padding: .6em 1.1em;
+        border-left: 4px solid #93b5de;
+        border-radius: 0 8px 8px 0;
+        background: #f1f6fc;
+        color: var(--muted);
+    }
+    .markdown-body :deep(blockquote > :last-child) {
+        margin-bottom: 0;
+    }
+
+    /* 分割线 */
+    .markdown-body :deep(hr) {
+        margin: 2em 0;
+        border: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    /* 表格 : 过宽时在自身内部滚动 */
+    .markdown-body :deep(table) {
+        display: block;
+        max-width: 100%;
+        margin: 0 0 1.2em;
+        overflow-x: auto;
+        border-collapse: collapse;
+        font-size: .95rem;
+    }
+    .markdown-body :deep(th),
+    .markdown-body :deep(td) {
+        padding: .55em .9em;
+        border: 1px solid var(--line);
+    }
+    .markdown-body :deep(th) {
+        background: #eef4fb;
+        font-weight: 700;
+        text-align: left;
+    }
+    .markdown-body :deep(tbody tr:nth-child(even)) {
+        background: #f7fafd;
+    }
+
+    /* 图片 */
+    .markdown-body :deep(img) {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.2em 0;
+        border-radius: 8px;
+    }
 </style>
