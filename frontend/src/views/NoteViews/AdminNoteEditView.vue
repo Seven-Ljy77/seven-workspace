@@ -106,6 +106,55 @@
         else
             confirmDialog.value?.close() 
     }
+
+
+    // ==================================
+    // 导入 markdown
+    const importConfirmDialog = useTemplateRef<HTMLDialogElement>("importConfirmDialog")
+    const input = useTemplateRef<HTMLInputElement>("input")
+    const file = ref<File | null>(null)
+
+    const MAX_MD_SIZE = 2 * 1024 * 1024   // 2 MB
+
+    async function importMarkdown() {
+        if (!input.value?.files?.[0] || !draft.value)
+            return
+        file.value = input.value?.files?.[0]
+
+        if (file.value.size > MAX_MD_SIZE) {
+            showToast("文件过大" , true)
+            input.value.value = ""
+            return
+        }
+
+        if (draft.value.title || draft.value.content)
+            importConfirmDialog.value?.showModal()
+        else
+            importConfirmYes()
+    }
+
+    async function importConfirmYes() {
+        if (!file.value || !input.value || !draft.value)
+            return
+
+        try {
+            const text = await file.value.text()
+            draft.value.title = file.value.name.replace(/\.(md|markdown)$/i, "")
+            draft.value.content = text
+        } catch (error) {
+            showToast("读取文件失败" , true)
+        } finally {
+            input.value.value = ""
+            importConfirmDialog.value?.close()
+        }
+    }
+
+    function importConfirmNo() {
+        if (input.value)
+            input.value.value = ""
+        importConfirmDialog.value?.close()
+    }
+
 </script>
 
 <template>
@@ -118,6 +167,19 @@
     <p v-else-if="err != ''">{{ err }}</p>
     <div v-else-if="note && draft">
         <form @submit.prevent="submit()">
+
+            <label class="upload-button">
+                导入 .md 文件
+
+                <input
+                    class="file-input"
+                    type="file"
+                    accept=".md,.markdown,text/markdown"
+                    @change="importMarkdown()"
+                    ref="input"
+                >
+            </label>
+
             <div>
                 <h3>笔记标题</h3>
                 <input v-model="draft.title" maxlength="255">
@@ -158,6 +220,7 @@
 
             <div>
                 <h3>笔记内容</h3>
+
                 <div>
                     <button
                         type="button"
@@ -215,6 +278,12 @@
         >取消</button>
     </dialog>
 
+    <dialog ref="importConfirmDialog" @close="input && (input.value = '')">
+        <p>导入 Markdown 文件会同时覆盖标题和内容，是否确认？</p>
+        <button @click="importConfirmYes()">确认</button>
+        <button @click="importConfirmNo()">取消</button>
+    </dialog>
+
 </template>
 
 <style lang="css" scoped>
@@ -262,5 +331,33 @@
         margin: 10px;
         border: 1px solid black;
         overflow-y: auto;
+    }
+
+    .upload-button {
+        position: relative;
+        display: inline-block;
+        padding: 8px 14px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .upload-button:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .upload-button.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 </style>
