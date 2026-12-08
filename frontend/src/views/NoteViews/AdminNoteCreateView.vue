@@ -56,6 +56,52 @@
 
     const preview_on = ref<boolean>(true)
     const textareaWrap = ref<"soft" | "off">("soft")
+
+    const confirmDialog = useTemplateRef<HTMLDialogElement>("confirmDialog")
+    const input = useTemplateRef<HTMLInputElement>("input")
+    const file = ref<File | null>(null)
+
+    const MAX_MD_SIZE = 2 * 1024 * 1024   // 2 MB
+
+    async function importMarkdown() {
+        if (!input.value?.files?.[0])
+            return
+        file.value = input.value?.files?.[0]
+
+        if (file.value.size > MAX_MD_SIZE) {
+            showToast("文件过大" , true)
+            input.value.value = ""
+            return
+        }
+
+        if (title.value || content.value)
+            confirmDialog.value?.showModal()
+        else
+            confirmYes()
+    }
+
+    async function confirmYes() {
+        if (!file.value || !input.value)
+            return
+
+        try {
+            const text = await file.value.text()
+            title.value = file.value.name.replace(/\.(md|markdown)$/i, "")
+            content.value = text
+        } catch (error) {
+            showToast("读取文件失败" , true)
+        } finally {
+            input.value.value = ""
+            confirmDialog.value?.close()
+        }
+    }
+
+    function confirmNo() {
+        if (input.value)
+            input.value.value = ""
+        confirmDialog.value?.close()
+    }
+
 </script>
 
 <template>
@@ -65,6 +111,19 @@
     </div>
 
     <form @submit.prevent="createNote()">
+
+        <label class="upload-button">
+            导入 .md 文件
+
+            <input
+                class="file-input"
+                type="file"
+                accept=".md,.markdown,text/markdown"
+                @change="importMarkdown()"
+                ref="input"
+            >
+        </label>
+
         <div>
             <h3>标题</h3>
             <input v-model="title" ref="titleInput">
@@ -131,6 +190,12 @@
         >创建</button>
     </form>
 
+    <dialog ref="confirmDialog" @close="input && (input.value = '')">
+        <p>导入 Markdown 文件会同时覆盖标题和内容，是否确认？</p>
+        <button @click="confirmYes()">确认</button>
+        <button @click="confirmNo()">取消</button>
+    </dialog>
+
 </template>
 
 <style lang="css" scoped>
@@ -178,5 +243,33 @@
         margin: 10px;
         border: 1px solid black;
         overflow-y: auto;
+    }
+
+    .upload-button {
+        position: relative;
+        display: inline-block;
+        padding: 8px 14px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .upload-button:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .upload-button.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 </style>
