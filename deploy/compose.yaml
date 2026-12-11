@@ -33,6 +33,7 @@ services:
       - default
       - desktop-pet
       - to-do-list-multi-platform
+      - ds-harness-remote
 
 volumes:
   uploads:
@@ -47,3 +48,6 @@ networks:
   to-do-list-multi-platform:
     external: true
     name: to-do-list-multi-platform_default
+  ds-harness-remote:
+    external: true
+    name: ds-harness-remote_default
