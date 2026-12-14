@@ -5,6 +5,7 @@
     import { request } from '../api/api';
     import { showToast } from '../utils/toastTrigger';
     import currentUser from '../utils/authStatus';
+    import { formatDateTime } from '../utils/formatTime';
 
     const users = ref<User[]>([])
     const usersLoading = ref<boolean>(false)
@@ -117,7 +118,7 @@
                     :disabled="!user.is_admin || currentUser?.id == user.id || changeAdminStatusLoading"
                 >非管理员</button>
             </div>
-            <p>用户创建时间：{{ user.created_at }}</p>
+            <p>用户创建时间：{{ formatDateTime(user.created_at) }}</p>
             <button class="danger"
                 :disabled="user.id == currentUser?.id"
                 @click="openDeleteUserDialog(user.id)"
@@ -131,7 +132,7 @@
             <p>用户编号：{{ userToBeDeleted.id }}</p>
             <p>用户名字：{{ userToBeDeleted.username }}</p>
             <p>用户身份：{{ userToBeDeleted.is_admin ? "管理员" : "非管理员" }}</p>
-            <p>用户创建时间：{{ userToBeDeleted.created_at }}</p>
+            <p>用户创建时间：{{ formatDateTime(userToBeDeleted.created_at) }}</p>
 
             <button class="danger" @click="deleteUser(userToBeDeleted.id)" :disabled="deleteUserLoading">确认</button>
             <button @click="closeDeleteUserDialog()">取消</button>
