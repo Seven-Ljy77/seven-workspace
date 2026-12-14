@@ -19,7 +19,9 @@ services:
       - pgdata:/var/lib/postgresql/data
   
   caddy:
-    image: caddy:2-alpine
+    image: seven-workspace-caddy:dev
+    build:
+      context: ../frontend
     ports:
       - "80:80"
       - "443:443"
@@ -28,7 +30,6 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-      - ../frontend/dist:/dist:ro
     networks:
       - default
       - desktop-pet
