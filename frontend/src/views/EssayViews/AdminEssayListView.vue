@@ -1,9 +1,10 @@
 <script setup lang="ts">
     import BackButton from '../../components/BackButton.vue';
-    import { onMounted, ref, useTemplateRef } from 'vue';
+    import { onMounted, ref, useTemplateRef , computed } from 'vue';
     import { type PrivateEssay } from '../../types/essay.ts';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
+    import listHandle from '../../utils/listHandle.ts';
 
     const essayList = ref<PrivateEssay[]>([])
     const loading = ref<boolean>(false)
@@ -62,6 +63,35 @@
     function closeDeleteDialog() {
         deleteEssayDialog.value?.close()
     }
+
+    const searchText = ref<string>("")
+    const sortBy = ref<"created-desc" | "created-asc" | "updated-desc" | "updated-asc">("updated-desc")
+    const status = ref<"public" | "private" | "all">("all")
+    const shownList = computed(() => {
+        return listHandle<PrivateEssay>(
+            essayList.value,
+            (x : PrivateEssay) => {
+                return x.title.toLowerCase().includes(searchText.value.trim().toLowerCase()) && (
+                    status.value == "all" ? true : (
+                        status.value == "public" ? x.is_public == true : x.is_public == false
+                    )
+                )
+            },
+            (a : PrivateEssay , b : PrivateEssay) => {
+                if (sortBy.value == "created-desc") // 最新创建
+                    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                if (sortBy.value == "created-asc") // 最早创建
+                    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+                if (sortBy.value == "updated-desc") // 最近修改
+                    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+                if (sortBy.value == "updated-asc") // 最早修改
+                    return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
+
+                //其实用不到这一行
+                return 0;
+            }
+        )
+    })
 </script>
 
 <template>
@@ -76,8 +106,26 @@
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="essayList.length == 0">暂无杂谈</p>
     <div v-else>
-        <ul class="essay-list">
-            <li class="essay-item" v-for="essay in essayList">
+
+        <input placeholder="搜索杂谈标题" v-model="searchText">
+
+        <select v-model="status">
+            <option value="all">全部状态</option>
+            <option value="public">公开</option>
+            <option value="private">未公开</option>
+        </select>
+
+        <select v-model="sortBy">
+            <option value="created-desc">最新创建</option>
+            <option value="created-asc">最早创建</option>
+            <option value="updated-desc">最近修改</option>
+            <option value="updated-asc">最早修改</option>
+        </select>
+
+        <p class="page-state" v-if="shownList.length == 0">没有符合条件的杂谈</p>
+
+        <ul class="essay-list" v-else>
+            <li class="essay-item" v-for="essay in shownList">
                 <RouterLink
                     class="essay-link"
                     :to="`/admin/essays/${essay.id}`"
@@ -286,4 +334,4 @@
     dialog button {
         margin: .45rem .35rem 0 0;
     }
-</style>
+</style>
