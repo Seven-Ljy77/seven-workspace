@@ -44,7 +44,9 @@ def get_public_projects(
             title = project.title,
             summary = project.summary,
             is_completed = project.is_completed,
-            project_techtags = techtags
+            created_at = project.created_at,
+            updated_at = project.updated_at,
+            project_techtags = techtags,
         )
         projectitems.append(projectitem)
 

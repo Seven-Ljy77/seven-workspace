@@ -8,6 +8,8 @@ class GetPublicProjectsResponseItem(BaseModel) :
     title : str
     summary : str
     is_completed : bool
+    created_at : datetime
+    updated_at : datetime
     project_techtags : list[str]
 
 class GetPublicDetailedProjectResponse(BaseModel) :
