@@ -6,7 +6,7 @@
     import { showToast } from '../../utils/toastTrigger';
     import { formatDateTime } from '../../utils/formatTime';
     import BackButton from '../../components/BackButton.vue';
-    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
+    import MarkdownPreview from '../../components/EssayComponents/MarkdownPreview.vue';
 
     const route = useRoute()
     const essay = ref<PublicDetailedEssay | null>(null)

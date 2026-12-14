@@ -7,7 +7,7 @@
     import { showToast } from '../../utils/toastTrigger.ts';
     import { formatDateTime } from '../../utils/formatTime';
     import { useRouter } from 'vue-router';
-    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
+    import MarkdownPreview from '../../components/EssayComponents/MarkdownPreview.vue';
     import { todayTitle } from '../../utils/formatTime';
 
     const router = useRouter()

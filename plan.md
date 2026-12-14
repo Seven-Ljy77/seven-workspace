@@ -273,7 +273,7 @@ note 前缀为 `/api/note`，essay 前缀为 `/api/essay`。除 note 标题去�
 - `src/routers/main.ts` 汇总路由，项目业务在 `routers/project.ts`；note、essay 可按业务增加独立路由文件。
 - 现有项目请求主要写在 view 中；第二阶段先新增 note 类型与基本 API 函数，不要求迁移或重构第一阶段。
 - 复用 `BackButton.vue`、Toast 和现有页面样式。颜色变量与布局位于 `App.vue`，全局基础样式位于 `style.css`，多数页面样式为 scoped CSS。
-- note 前端已完成：类型在 `types/note.ts`，路由在 `routers/note.ts`，页面在 `views/NoteViews/`（公开列表、详情，后台列表、新建、编辑、图片配置），请求直接写在 view 中，未单独建 `api/note.ts`；Markdown 渲染使用 markdown-it，`MarkdownPreview.vue` 负责预览与私有图片预取。样式已重写，时间显示统一使用 `utils/formatTime.ts` 的 `formatDateTime`。essay 前端同样已完成：类型 `types/essay.ts`、路由 `routers/essay.ts`、页面 `views/EssayViews/`，由 note 页面按同结构生成，与 note 共用 `MarkdownPreview.vue`；新建、编辑时标题为空会用 `utils/formatTime.ts` 的 `todayTitle()` 补为当天日期。note 与 essay 页面及 scoped CSS 大量重复，后续改样式需两边同步。
+- note 前端已完成：类型在 `types/note.ts`，路由在 `routers/note.ts`，页面在 `views/NoteViews/`（公开列表、详情，后台列表、新建、编辑、图片配置），请求直接写在 view 中，未单独建 `api/note.ts`；Markdown 渲染使用 markdown-it，`MarkdownPreview.vue` 负责预览与私有图片预取。样式已重写，时间显示统一使用 `utils/formatTime.ts` 的 `formatDateTime`。essay 前端同样已完成：类型 `types/essay.ts`、路由 `routers/essay.ts`、页面 `views/EssayViews/`，由 note 页面按同结构生成，Markdown 预览组件与 note 分开，分别是 `components/EssayComponents/MarkdownPreview.vue` 和 `components/NoteComponents/MarkdownPreview.vue`，改渲染逻辑或样式需两边同步；新建、编辑时标题为空会用 `utils/formatTime.ts` 的 `todayTitle()` 补为当天日期。note 与 essay 页面及 scoped CSS 大量重复，后续改样式需两边同步。
 
 ### 后续分步实施顺序
 

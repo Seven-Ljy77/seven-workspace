@@ -57,7 +57,7 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
                     continue
                 
                 try {
-                    const backendUrl = new URL(server_url)
+                    const backendUrl = new URL(server_url || "/", window.location.origin)
                     const url = new URL(src, backendUrl)
 
                     const isBackend = url.origin === backendUrl.origin

@@ -5,7 +5,7 @@
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
     import BackButton from '../../components/BackButton.vue';
-    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
+    import MarkdownPreview from '../../components/EssayComponents/MarkdownPreview.vue';
 
     const route = useRoute()
     const loading = ref<boolean>(false)

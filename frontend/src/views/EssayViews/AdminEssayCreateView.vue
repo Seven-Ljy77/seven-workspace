@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { onMounted, ref, useTemplateRef } from 'vue';
     import BackButton from '../../components/BackButton.vue';
-    import MarkdownPreview from '../../components/NoteComponents/MarkdownPreview.vue';
+    import MarkdownPreview from '../../components/EssayComponents/MarkdownPreview.vue';
     import { todayTitle } from '../../utils/formatTime';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
