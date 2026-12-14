@@ -1,7 +1,8 @@
 import router from "../routers/main"
 import { clearAuth } from "../utils/authStatus"
 
-export const server_url = ""
+// export const server_url = ""
+export const server_url : string = import.meta.env.VITE_SERVER_URL ?? ""
 
 type ErrorResponse = {
     detail : string
