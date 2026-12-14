@@ -1,10 +1,11 @@
 <script setup lang="ts">
     import BackButton from "../../components/BackButton.vue";
     import { type PublicNote } from "../../types/note.ts";
-    import { onMounted , ref } from "vue";
+    import { computed, onMounted , ref } from "vue";
     import { request } from "../../api/api.ts";
     import { showToast } from "../../utils/toastTrigger.ts";
     import { RouterLink } from "vue-router";
+    import listHandle from "../../utils/listHandle.ts";
 
     const noteList = ref<PublicNote[]>([])
     const loading = ref<boolean>(false)
@@ -24,6 +25,29 @@
             loading.value = false
         }
     })
+
+    const searchText = ref<string>("")
+    const sortBy = ref<"created-desc" | "created-asc" | "updated-desc" | "updated-asc">("updated-desc")
+    const shownList = computed(() => {
+        return listHandle<PublicNote>(
+            noteList.value,
+            (x : PublicNote) => {return x.title.toLowerCase().includes(searchText.value.trim().toLowerCase())},
+            (a : PublicNote , b : PublicNote) => {
+                if (sortBy.value == "created-desc") // 最新创建
+                    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                if (sortBy.value == "created-asc") // 最早创建
+                    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+                if (sortBy.value == "updated-desc") // 最近修改
+                    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+                if (sortBy.value == "updated-asc") // 最早修改
+                    return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
+
+                //其实用不到这一行
+                return 0;
+            }
+        )
+    })
+
 </script>
 
 <template>
@@ -34,10 +58,23 @@
 
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
-    <p class="page-state" v-else-if="noteList.length == 0">暂无笔记</p>
+    <p class="page-state"  v-else-if="noteList.length == 0">暂无笔记</p>
     <div v-else>
-        <ul class="note-list">
-            <li class="note-item" v-for="note in noteList">
+        
+        <input placeholder="搜索笔记标题" v-model="searchText">
+
+        <select v-model="sortBy">
+            <option value="created-desc">最新创建</option>
+            <option value="created-asc">最早创建</option>
+            <option value="updated-desc">最近修改</option>
+            <option value="updated-asc">最早修改</option>
+        </select>
+
+        
+        <p class="page-state" v-if="shownList.length == 0">没有符合条件的笔记</p>
+
+        <ul class="note-list" v-else>
+            <li class="note-item" v-for="note in shownList">
                 <RouterLink
                     class="note-link"
                     :to="`/notes/${note.id}`"
