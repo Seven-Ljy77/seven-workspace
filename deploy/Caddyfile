@@ -47,3 +47,12 @@ api.desktop-pet.cn {
         format console
     }
 }
+
+dsh.seven-ljy.com {
+    reverse_proxy ds-harness-remote-server-1:8080
+
+    log {
+        output stdout
+        format console
+    }
+}
