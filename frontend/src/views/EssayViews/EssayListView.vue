@@ -1,10 +1,11 @@
 <script setup lang="ts">
     import BackButton from "../../components/BackButton.vue";
     import { type PublicEssay } from "../../types/essay.ts";
-    import { onMounted , ref } from "vue";
+    import { onMounted , ref , computed } from "vue";
     import { request } from "../../api/api.ts";
     import { showToast } from "../../utils/toastTrigger.ts";
     import { RouterLink } from "vue-router";
+    import listHandle from "../../utils/listHandle.ts";
 
     const essayList = ref<PublicEssay[]>([])
     const loading = ref<boolean>(false)
@@ -24,6 +25,29 @@
             loading.value = false
         }
     })
+
+    const searchText = ref<string>("")
+    const sortBy = ref<"created-desc" | "created-asc" | "updated-desc" | "updated-asc">("updated-desc")
+    const shownList = computed(() => {
+        return listHandle<PublicEssay>(
+            essayList.value,
+            (x : PublicEssay) => {return x.title.toLowerCase().includes(searchText.value.trim().toLowerCase())},
+            (a : PublicEssay , b : PublicEssay) => {
+                if (sortBy.value == "created-desc") // 最新创建
+                    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                if (sortBy.value == "created-asc") // 最早创建
+                    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+                if (sortBy.value == "updated-desc") // 最近修改
+                    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+                if (sortBy.value == "updated-asc") // 最早修改
+                    return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
+
+                //其实用不到这一行
+                return 0;
+            }
+        )
+    })
+
 </script>
 
 <template>
@@ -36,8 +60,20 @@
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="essayList.length == 0">暂无杂谈</p>
     <div v-else>
-        <ul class="essay-list">
-            <li class="essay-item" v-for="essay in essayList">
+        
+        <input placeholder="搜索杂谈标题" v-model="searchText">
+
+        <select v-model="sortBy">
+            <option value="created-desc">最新创建</option>
+            <option value="created-asc">最早创建</option>
+            <option value="updated-desc">最近修改</option>
+            <option value="updated-asc">最早修改</option>
+        </select>
+        
+        <p class="page-state" v-if="shownList.length == 0">没有符合条件的杂谈</p>
+
+        <ul class="essay-list" v-else>
+            <li class="essay-item" v-for="essay in shownList">
                 <RouterLink
                     class="essay-link"
                     :to="`/essays/${essay.id}`"
@@ -131,4 +167,4 @@
         outline: 2px solid var(--accent);
         outline-offset: 2px;
     }
-</style>
+</style>

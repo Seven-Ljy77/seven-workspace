@@ -70,7 +70,6 @@
             <option value="updated-asc">最早修改</option>
         </select>
 
-        
         <p class="page-state" v-if="shownList.length == 0">没有符合条件的笔记</p>
 
         <ul class="note-list" v-else>
