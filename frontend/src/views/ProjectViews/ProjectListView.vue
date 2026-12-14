@@ -2,12 +2,13 @@
 
 <script setup lang="ts">
     import BackButton from "../../components/BackButton.vue";
-    import { onMounted , ref } from 'vue';
+    import { onMounted , ref , computed } from 'vue';
     import { type PublicProject } from '../../types/project';
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
     import TechTag from "../../components/ProjectComponents/TechTag.vue";
     import { RouterLink } from 'vue-router';
+    import listHandle from "../../utils/listHandle.ts";
 
     const publicProjectList = ref<PublicProject[]>([])
     const loading = ref<boolean>(false)
@@ -32,6 +33,31 @@
             loading.value = false
         }
     })
+
+    const searchText = ref<string>("")
+    const sortBy = ref<"created-desc" | "created-asc" | "updated-desc" | "updated-asc">("updated-desc")
+    const shownList = computed(() => {
+        return listHandle<PublicProject>(
+            publicProjectList.value,
+            (x : PublicProject) => {
+                return x.title.toLowerCase().includes(searchText.value.trim().toLowerCase()) || 
+                    x.summary.toLowerCase().includes(searchText.value.trim().toLowerCase())
+            },
+            (a : PublicProject , b : PublicProject) => {
+                if (sortBy.value == "created-desc") // 最新创建
+                    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                if (sortBy.value == "created-asc") // 最早创建
+                    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+                if (sortBy.value == "updated-desc") // 最近修改
+                    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+                if (sortBy.value == "updated-asc") // 最早修改
+                    return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
+
+                //其实用不到这一行
+                return 0;
+            }
+        )
+    })
 </script>
 
 <template>
@@ -42,14 +68,29 @@
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="publicProjectList.length == 0">暂无项目</p>
-    <div class="project-grid" v-else>
-        <div v-for="project in publicProjectList" class="project">
-            <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
-            <p v-if="project.summary">{{ `简介：${project.summary}` }}</p>
-            <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
-            <TechTag v-bind:techtags="project.project_techtags"/>
+
+    <div v-else>
+        <input placeholder="搜索项目标题或简介" v-model="searchText">
+
+        <select v-model="sortBy">
+            <option value="created-desc">最新创建</option>
+            <option value="created-asc">最早创建</option>
+            <option value="updated-desc">最近修改</option>
+            <option value="updated-asc">最早修改</option>
+        </select>
+
+        <p class="page-state" v-if="shownList.length == 0">没有符合条件的项目</p>
+
+        <div class="project-grid" v-else>
+            <div v-for="project in shownList" class="project">
+                <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
+                <p v-if="project.summary">{{ `简介：${project.summary}` }}</p>
+                <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
+                <TechTag v-bind:techtags="project.project_techtags"/>
+            </div>
         </div>
     </div>
+    
 </template>
 
 <style lang="css" scoped>

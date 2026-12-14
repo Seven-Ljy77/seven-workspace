@@ -1,11 +1,12 @@
 <script setup lang="ts">
     import BackButton from "../../components/BackButton.vue";
-    import { onMounted , ref, useTemplateRef } from 'vue';
+    import { onMounted , ref, useTemplateRef , computed } from 'vue';
     import { type PrivateProject } from '../../types/project';
     import { request } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
     import TechTag from '../../components/ProjectComponents/TechTag.vue';
     import { RouterLink } from 'vue-router';
+    import listHandle from "../../utils/listHandle.ts";
     
     const PrivateProjectList = ref<PrivateProject[]>([])
     const loading = ref<boolean>(false)
@@ -71,6 +72,41 @@
             deleteLoading.value = false
         }
     }
+
+    const searchText = ref<string>("")
+    const sortBy = ref<"created-desc" | "created-asc" | "updated-desc" | "updated-asc">("updated-desc")
+    const status = ref<"public" | "private" | "all">("all")
+    const shownList = computed(() => {
+        return listHandle<PrivateProject>(
+            PrivateProjectList.value,
+            (x : PrivateProject) => {
+                return (
+                    (
+                        x.title.toLowerCase().includes(searchText.value.trim().toLowerCase()) || 
+                        x.summary.toLowerCase().includes(searchText.value.trim().toLowerCase())
+                    ) &&
+                    (
+                        status.value == "all" ? true : (
+                            status.value == "public" ? x.is_public == true : x.is_public == false
+                        )
+                    )
+                )
+            },
+            (a : PrivateProject , b : PrivateProject) => {
+                if (sortBy.value == "created-desc") // 最新创建
+                    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                if (sortBy.value == "created-asc") // 最早创建
+                    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+                if (sortBy.value == "updated-desc") // 最近修改
+                    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+                if (sortBy.value == "updated-asc") // 最早修改
+                    return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
+
+                //其实用不到这一行
+                return 0;
+            }
+        )
+    })
 </script>
 
 <template>
@@ -82,20 +118,40 @@
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="PrivateProjectList.length == 0">暂无项目</p>
-    <ol v-else>
-        <li v-for="project in PrivateProjectList">
-            <h2><RouterLink v-bind:to="`/admin/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
-            <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
-            <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
-            <p class="project-status">{{ `项目公开状态：${project.is_public ? '公开' : '未公开'}` }}</p>
-            <TechTag v-bind:techtags="project.project_techtags"/>
-            <button class="danger"
-                type="button"
-                v-on:click="openDeleteDialog(project.id , project.title)"
-            >删除项目</button>
-        </li>
-    </ol>
+    <div v-else>
+        <input placeholder="搜索项目标题或简介" v-model="searchText">
 
+        <select v-model="status">
+            <option value="all">全部状态</option>
+            <option value="public">公开</option>
+            <option value="private">未公开</option>
+        </select>
+
+        <select v-model="sortBy">
+            <option value="created-desc">最新创建</option>
+            <option value="created-asc">最早创建</option>
+            <option value="updated-desc">最近修改</option>
+            <option value="updated-asc">最早修改</option>
+        </select>
+
+        <p class="page-state" v-if="shownList.length == 0">没有符合条件的项目</p>
+        
+        <ol v-else>
+            <li v-for="project in shownList">
+                <h2><RouterLink v-bind:to="`/admin/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
+                <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
+                <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
+                <p class="project-status">{{ `项目公开状态：${project.is_public ? '公开' : '未公开'}` }}</p>
+                <TechTag v-bind:techtags="project.project_techtags"/>
+                <button class="danger"
+                    type="button"
+                    v-on:click="openDeleteDialog(project.id , project.title)"
+                >删除项目</button>
+            </li>
+        </ol>
+    </div>
+
+    
     <dialog ref="deleteDialog">
         <p>确定要删除这个项目吗？</p>
         <p>项目名称：{{ deletedProjectTitle }}</p>

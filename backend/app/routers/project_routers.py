@@ -265,7 +265,9 @@ def get_private_projects(
             summary = project.summary,
             is_completed = project.is_completed,
             project_techtags = techtags,
-            is_public = project.is_public
+            is_public = project.is_public,
+            created_at = project.created_at,
+            updated_at = project.updated_at
         )
         projectitems.append(projectitem)
 

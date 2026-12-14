@@ -3,7 +3,9 @@ export type PublicProject = {
     title : string,
     summary : string,
     is_completed : boolean,
-    project_techtags : string[]
+    project_techtags : string[],
+    created_at : string,
+    updated_at : string
 }
 
 export type PublicDetailedProject = {
@@ -26,7 +28,9 @@ export type PrivateProject = {
     summary : string,
     is_completed : boolean,
     is_public : boolean,
-    project_techtags : string[]
+    project_techtags : string[],
+    created_at : string,
+    updated_at : string
 }
 
 export type PrivateDetailedProject = {
