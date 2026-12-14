@@ -271,7 +271,7 @@
         padding: .85rem 1.25rem;
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
     }
     .config-meta p {
@@ -300,7 +300,7 @@
         padding: 1rem 1.25rem;
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
     }
     .link-item > .link-text   { grid-area: text; }
@@ -441,7 +441,7 @@
         padding: clamp(1rem, 3vw, 1.75rem);
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
         min-width: 0;
     }

@@ -188,37 +188,44 @@
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
         letter-spacing: -.025em;
     }
+
     .page-state {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
         background: #fff;
-        border: 1px solid var(--line);
+        border: 1px dashed var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        padding: 1rem 1.25rem;
         color: var(--muted);
+        text-align: center;
     }
     .page-error {
+        border-color: #efc3ca;
         color: #a22235;
     }
+
     .project-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.1rem 1.25rem;
+        min-width: 0;
+        padding: clamp(1rem, 4vw, 2rem);
         background: #fff;
         border: 1px solid var(--line);
         border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem 1.25rem;
-        max-width: 54rem;
-        padding: clamp(1rem, 4vw, 2rem);
     }
-    .project-form > div:first-child, .project-form > div:nth-child(2), .project-form > div:nth-child(3), .project-form > div:last-of-type {
+    .project-form > * {
+        min-width: 0;
+    }
+    /* 标题 / 简介 / 描述 / 标签 独占一行 */
+    .project-form > div:first-child,
+    .project-form > div:nth-child(2),
+    .project-form > div:nth-child(3),
+    .project-form > div:last-of-type {
         grid-column: 1 / -1;
     }
     .project-form h3 {
@@ -226,31 +233,42 @@
         font-size: .95rem;
     }
     .project-form input {
-        box-sizing: border-box;
         width: 100%;
+    }
+
+    .project-form input {
+        box-sizing: border-box;
         min-width: 0;
-        padding: .7rem .8rem;
+        min-height: 2.75rem;
+        padding: .6rem .8rem;
         border: 1px solid #becddc;
         border-radius: 8px;
+        background-color: #fff;
         color: var(--ink);
-        background: #fff;
         font: inherit;
-    }
-    .project-form input:disabled {
-        background: #f2f5fa;
-        color: var(--muted);
     }
     .project-form input:focus-visible {
         outline: 2px solid var(--accent);
-        outline-offset: 3px;
+        outline-offset: 2px;
     }
-    .project-form button {
+    .project-form input:disabled {
+        background-color: #f2f5fa;
+        color: var(--muted);
+    }
+
+    /* 二选一 : 分段按钮 , 当前选中的那个处于 disabled 状态 */
+    .status-controls {
+        display: inline-flex;
+        flex-wrap: wrap;
+    }
+
+    .status-controls > button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 2.5rem;
         box-sizing: border-box;
-        padding: .5rem .85rem;
+        padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
@@ -260,37 +278,76 @@
         text-decoration: none;
         cursor: pointer;
     }
-    .project-form button:hover:not(:disabled) {
+    .status-controls > button:hover:not(:disabled) {
         background: #edf5ff;
     }
-    .project-form button:focus-visible {
+    .status-controls > button:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    .project-form button:disabled {
+    .status-controls > button:disabled {
         cursor: not-allowed;
         opacity: .62;
     }
-    .project-form .status-controls > button {
-        margin: 0 .35rem .25rem 0;
+
+    .status-controls > button {
+        border-radius: 0;
     }
-    .project-form .status-controls > button:disabled {
+    .status-controls > button:first-child {
+        border-radius: 8px 0 0 8px;
+    }
+    .status-controls > button:last-child {
+        border-radius: 0 8px 8px 0;
+        border-left: 0;
+    }
+    .status-controls > button:disabled {
         background: #dbeafe;
         color: #174b87;
-        border-color: #93b5de;
         opacity: 1;
         cursor: default;
     }
     .project-form > button[type="submit"] {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
         grid-column: 1 / -1;
         justify-self: start;
     }
-    .project-form > button[type="submit"]:hover {
+
+    .project-form > button[type="submit"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .95rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .project-form > button[type="submit"]:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    .project-form > button[type="submit"]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .project-form > button[type="submit"]:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    .project-form > button[type="submit"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+    .project-form > button[type="submit"]:hover:not(:disabled) {
         background: #16487f;
     }
+
     @media (max-width: 38rem) {
         .project-form {
             grid-template-columns: minmax(0, 1fr);

@@ -100,8 +100,8 @@
     <p class="page-state" v-if="usersLoading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="users.length === 0">暂无用户</p>
-    <ol v-else>
-        <li v-for="user in users" :key="user.id">
+    <ol class="user-list" v-else>
+        <li class="user-card" v-for="user in users" :key="user.id">
             <p>用户编号：{{ user.id }}</p>
             <p>用户名字：{{ user.username }}</p>
             <div class="status-controls">
@@ -151,68 +151,62 @@
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
-    }
-
-    h1 {
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
         letter-spacing: -.025em;
     }
 
-    ol {
+    .page-state {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
+        background: #fff;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .page-error {
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+
+    .user-list {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
         gap: 1rem;
-        margin: 1rem 0 0;
+        margin: 0;
         padding: 0;
         list-style: none;
     }
-    li {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+    .user-card {
         min-width: 0;
-        padding: clamp(1rem, 3vw, 1.5rem);
-    }
-    .page-state {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        padding: 1rem 1.25rem;
-        color: var(--muted);
-    }
-    .page-error {
-        color: #a22235;
-    }
-    dialog {
-        box-sizing: border-box;
-        width: min(28rem, calc(100% - 2rem));
-        padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        color: var(--ink);
+        padding: 1.25rem;
         overflow-wrap: anywhere;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
     }
-    dialog::backdrop {
-        background: #13243b88;
+    .user-card p {
+        margin: .35rem 0;
     }
-    dialog p {
-        margin: 0 0 .85rem;
+    .status-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
     }
-    dialog button {
-        margin: .45rem .35rem 0 0;
+    .status-controls > p {
+        margin-right: .5rem;
     }
-    button {
+
+    .status-controls > button,
+    .user-card > button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 2.5rem;
         box-sizing: border-box;
-        padding: .5rem .85rem;
+        padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
@@ -222,43 +216,111 @@
         text-decoration: none;
         cursor: pointer;
     }
-    button:hover:not(:disabled) {
+    .status-controls > button:hover:not(:disabled),
+    .user-card > button:hover:not(:disabled) {
         background: #edf5ff;
     }
-    button:focus-visible {
+    .status-controls > button:focus-visible,
+    .user-card > button:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    button:disabled {
+    .status-controls > button:disabled,
+    .user-card > button:disabled {
         cursor: not-allowed;
         opacity: .62;
     }
-    button.danger {
-        color: #a22235;
-        background: #fff2f3;
-        border-color: #efc3ca;
-    }
-    button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
-    }
-    li p {
-        margin: .35rem 0;
-    }
+
     .status-controls > button {
-        margin: 0 .35rem .25rem 0;
+        border-radius: 0;
     }
-    .status-controls > .status-selected {
+    .status-controls > button:first-of-type {
+        border-radius: 8px 0 0 8px;
+    }
+    .status-controls > button:last-of-type {
+        border-radius: 0 8px 8px 0;
+        border-left: 0;
+    }
+    .status-controls > button.status-selected {
         background: #dbeafe;
         color: #174b87;
-        border-color: #93b5de;
         opacity: 1;
         cursor: default;
     }
-    li > button {
-        margin-top: .65rem;
+    .user-card > button {
+        margin-top: .75rem;
+    }
+
+    .user-card > button.danger {
+        background: #fff2f3;
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+    .user-card > button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
+    }
+
+    /* 确认框 */
+    dialog {
+        box-sizing: border-box;
+        width: min(28rem, calc(100% - 2rem));
+        padding: clamp(1rem, 4vw, 1.65rem);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 12px 40px #183b5b33;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+        background: #13243b88;
     }
     dialog h2 {
         margin: 0 0 .85rem;
-        font-size: 1.25rem;
+        font-size: 1.15rem;
+    }
+    dialog p {
+        margin: 0 0 .85rem;
+    }
+
+    dialog button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .95rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    dialog button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    dialog button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    dialog button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    dialog button {
+        margin: .45rem .5rem 0 0;
+    }
+
+    dialog button.danger {
+        background: #fff2f3;
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+    dialog button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
     }
 </style>

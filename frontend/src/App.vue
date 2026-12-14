@@ -117,7 +117,7 @@
         justify-content: space-between;
         flex-wrap: wrap;
         gap: .65rem 1.5rem;
-        padding: .85rem max(1rem, calc((100% - 72rem) / 2));
+        padding: .85rem max(1rem, calc((100% - 64rem) / 2));
         border-bottom: 1px solid var(--line);
         background: #fff;
         position: sticky;       /* 页眉吸顶 , 内容滚动时始终可见 */
@@ -172,7 +172,7 @@
     }
     main {
         min-width: 0;
-        padding: clamp(1.5rem, 5vw, 3.5rem) max(1rem, calc((100% - 72rem) / 2));
+        padding: clamp(1.5rem, 5vw, 3.5rem) max(1rem, calc((100% - 64rem) / 2));
         background: #f4f8fc;
         overflow-wrap: anywhere;
     }
@@ -180,7 +180,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: .25rem 1.5rem;
-        padding: 1rem max(1rem, calc((100% - 72rem) / 2));
+        padding: 1rem max(1rem, calc((100% - 64rem) / 2));
         background: #fff;
         border-top: 1px solid var(--line);
         font-size: .875rem;

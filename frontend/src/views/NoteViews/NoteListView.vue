@@ -59,11 +59,11 @@
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state"  v-else-if="noteList.length == 0">暂无笔记</p>
-    <div v-else>
+    <div class="list-body" v-else>
         
-        <input placeholder="搜索笔记标题" v-model="searchText">
+        <input class="search" type="search" placeholder="搜索笔记标题" v-model="searchText">
 
-        <select v-model="sortBy">
+        <select class="filter" v-model="sortBy">
             <option value="created-desc">最新创建</option>
             <option value="created-asc">最早创建</option>
             <option value="updated-desc">最近修改</option>
@@ -97,28 +97,71 @@
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
         letter-spacing: -.025em;
     }
 
     .page-state {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
         background: #fff;
-        border: 1px solid var(--line);
+        border: 1px dashed var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        padding: 1rem 1.25rem;
         color: var(--muted);
+        text-align: center;
     }
     .page-error {
+        border-color: #efc3ca;
         color: #a22235;
     }
 
-    /* 笔记列表：每条笔记一张整行卡片，整张卡片都可点击 */
+    /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
+    .list-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .list-body > * {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .list-body > .search {
+        flex: 1 1 14rem;
+    }
+    .list-body > .filter {
+        flex: 0 0 auto;
+        cursor: pointer;
+    }
+    @media (max-width: 30rem) {
+        .list-body > .filter {
+            flex: 1 1 8rem;
+        }
+    }
+
+    .list-body > .search,
+    .list-body > .filter {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: .6rem .8rem;
+        border: 1px solid #becddc;
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--ink);
+        font: inherit;
+    }
+    .list-body > .search:focus-visible,
+    .list-body > .filter:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .list-body > .search:disabled,
+    .list-body > .filter:disabled {
+        background-color: #f2f5fa;
+        color: var(--muted);
+    }
+
     .note-list {
         display: grid;
         gap: .75rem;
@@ -130,38 +173,31 @@
         min-width: 0;
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
         transition: border-color .15s, box-shadow .15s;
     }
     .note-item:hover {
         border-color: #a9c4e4;
-        box-shadow: 0 10px 28px #183b5b14;
+        box-shadow: 0 8px 24px #183b5b14;
     }
+
+    /* 整张卡片都可点击 */
     .note-link {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
         padding: 1rem 1.25rem;
-        border-radius: 12px;
+        border-radius: 16px;
         color: var(--ink);
-        font-size: 1.05rem;
-        font-weight: 650;
-        line-height: 1.5;
+        font-weight: 600;
         text-decoration: none;
+        overflow-wrap: anywhere;
     }
     .note-link::after {
         content: "→";
-        flex-shrink: 0;
         color: var(--accent);
-        transition: transform .15s;
-    }
-    .note-link:hover {
-        color: var(--accent);
-    }
-    .note-item:hover .note-link::after {
-        transform: translateX(.2rem);
     }
     .note-link:focus-visible {
         outline: 2px solid var(--accent);

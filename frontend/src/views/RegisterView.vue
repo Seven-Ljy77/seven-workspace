@@ -50,7 +50,7 @@
 </script>
 
 <template>
-    <h1>注册</h1>
+    <h1 class="auth-title">注册</h1>
     <form class="register-section" v-on:submit.prevent="register()">
         <input class="register-input" placeholder="请输入用户名" v-model="username" ref="usernameInput" autocomplete="username">
         <input class="register-input" placeholder="请输入密码" v-model="password" type="password" autocomplete="new-password">
@@ -68,7 +68,7 @@
 </template>
 
 <style lang="css" scoped>
-    h1 {
+    .auth-title {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
@@ -76,34 +76,47 @@
         text-align: center;
     }
     .register-section {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
         display: grid;
         gap: .9rem;
         max-width: 24rem;
         margin: 0 auto;
-        padding: clamp(1rem, 5vw, 2rem);
+        padding: clamp(1.25rem, 5vw, 2rem);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
     }
     .register-input {
-        box-sizing: border-box;
         width: 100%;
+    }
+
+    .register-input {
+        box-sizing: border-box;
         min-width: 0;
-        padding: .7rem .8rem;
+        min-height: 2.75rem;
+        padding: .6rem .8rem;
         border: 1px solid #becddc;
         border-radius: 8px;
+        background-color: #fff;
         color: var(--ink);
-        background: #fff;
         font: inherit;
     }
+    .register-input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .register-input:disabled {
+        background-color: #f2f5fa;
+        color: var(--muted);
+    }
+
     .register-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 2.5rem;
         box-sizing: border-box;
-        padding: .5rem .85rem;
+        padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
@@ -112,6 +125,20 @@
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
+    }
+    .register-button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    .register-button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .register-button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    .register-button {
         background: var(--accent);
         border-color: var(--accent);
         color: #fff;
@@ -119,19 +146,14 @@
     .register-button:hover:not(:disabled) {
         background: #16487f;
     }
-    .register-button:disabled {
-        cursor: not-allowed;
-        opacity: .62;
-    }
-    .register-input:focus-visible, .register-button:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
-    }
+
     p {
         margin: 0;
-        font-size: .9rem;
         color: var(--muted);
+        font-size: .9rem;
+        text-align: center;
     }
+
     .field-error {
         color: #a22235;
     }

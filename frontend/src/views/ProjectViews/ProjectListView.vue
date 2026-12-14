@@ -69,10 +69,10 @@
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="publicProjectList.length == 0">暂无项目</p>
 
-    <div v-else>
-        <input placeholder="搜索项目标题或简介" v-model="searchText">
+    <div class="list-body" v-else>
+        <input class="search" type="search" placeholder="搜索项目标题或简介" v-model="searchText">
 
-        <select v-model="sortBy">
+        <select class="filter" v-model="sortBy">
             <option value="created-desc">最新创建</option>
             <option value="created-asc">最早创建</option>
             <option value="updated-desc">最近修改</option>
@@ -105,39 +105,101 @@
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
         letter-spacing: -.025em;
     }
+
+    .page-state {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
+        background: #fff;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .page-error {
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+
+    /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
+    .list-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .list-body > * {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .list-body > .search {
+        flex: 1 1 14rem;
+    }
+    .list-body > .filter {
+        flex: 0 0 auto;
+        cursor: pointer;
+    }
+    @media (max-width: 30rem) {
+        .list-body > .filter {
+            flex: 1 1 8rem;
+        }
+    }
+
+    .list-body > .search,
+    .list-body > .filter {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: .6rem .8rem;
+        border: 1px solid #becddc;
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--ink);
+        font: inherit;
+    }
+    .list-body > .search:focus-visible,
+    .list-body > .filter:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .list-body > .search:disabled,
+    .list-body > .filter:disabled {
+        background-color: #f2f5fa;
+        color: var(--muted);
+    }
+
     .project-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
         gap: 1rem;
     }
     .project {
+        min-width: 0;
+        padding: 1.25rem;
         background: #fff;
         border: 1px solid var(--line);
         border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
-        min-width: 0;
-        padding: clamp(1rem, 3vw, 1.5rem);
+        transition: border-color .15s, box-shadow .15s;
     }
+    .project:hover {
+        border-color: #a9c4e4;
+        box-shadow: 0 8px 24px #183b5b14;
+    }
+
     .project h2 {
-        margin: 0 0 .6rem;
-        font-size: 1.3rem;
-        line-height: 1.35;
+        margin: 0 0 .5rem;
+        font-size: 1.2rem;
+        line-height: 1.4;
     }
     .project h2 a {
         color: var(--ink);
         text-decoration: none;
-        text-underline-offset: .18em;
     }
     .project h2 a:hover {
-        text-decoration: underline;
+        color: var(--accent);
     }
     .project h2 a:focus-visible {
         outline: 2px solid var(--accent);
@@ -149,22 +211,21 @@
     }
     .project .project-status {
         display: inline-block;
-        margin: .45rem .45rem .45rem 0;
-        padding: .18rem .6rem;
-        border-radius: 99px;
-        color: #25486e;
+        margin: 0;
+        padding: .15rem .65rem;
+        border-radius: 999px;
+        font-size: .82rem;
+        font-weight: 600;
+        margin: .25rem .4rem .5rem 0;
         background: #eaf3ff;
-        font-size: .875rem;
+        color: #25486e;
     }
-    .page-state {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        padding: 1rem 1.25rem;
+    .project .project-status.is-public {
+        background: #e6f6ec;
+        color: #1b7a3d;
+    }
+    .project .project-status.is-private {
+        background: #eef1f5;
         color: var(--muted);
-    }
-    .page-error {
-        color: #a22235;
     }
 </style>

@@ -10,9 +10,9 @@
 </script>
 
 <template>
-    <p v-if="techtags.length == 0">暂无技术栈标签</p>
+    <p class="tag-empty" v-if="techtags.length == 0">暂无技术栈标签</p>
     <div v-else>
-        <p>项目用到的技术栈：</p>
+        <p class="tag-label">项目用到的技术栈：</p>
         <div class="tag-section">
             <p v-for="tag in techtags" class="tag">
                 {{ tag }}
@@ -22,8 +22,9 @@
 </template>
 
 <style lang="css" scoped>
-    p {
-        margin: .4rem 0;
+    .tag-empty,
+    .tag-label {
+        margin: .5rem 0 .35rem;
         color: var(--muted);
         font-size: .875rem;
     }
@@ -33,13 +34,14 @@
         gap: .4rem;
     }
     .tag {
-        margin: 0;
         max-width: 100%;
         box-sizing: border-box;
-        padding: .2rem .65rem;
+        margin: 0;
+        padding: .15rem .65rem;
         border: 1px solid #d3e3f6;
         border-radius: 999px;
         background: #edf5ff;
         color: #25486e;
+        font-size: .82rem;
     }
 </style>

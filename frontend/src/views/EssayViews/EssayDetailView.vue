@@ -92,7 +92,7 @@
     /* 文章卡片：标题、时间、正文放在同一张卡片里，限制宽度以保证阅读行宽 */
     .essay-article {
         box-sizing: border-box;
-        max-width: 56rem;
+        max-width: 100%;
         padding: clamp(1.25rem, 4vw, 2.25rem);
         background: #fff;
         border: 1px solid var(--line);

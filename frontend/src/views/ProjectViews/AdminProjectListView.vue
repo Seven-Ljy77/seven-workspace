@@ -118,16 +118,16 @@
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="PrivateProjectList.length == 0">暂无项目</p>
-    <div v-else>
-        <input placeholder="搜索项目标题或简介" v-model="searchText">
+    <div class="list-body" v-else>
+        <input class="search" type="search" placeholder="搜索项目标题或简介" v-model="searchText">
 
-        <select v-model="status">
+        <select class="filter" v-model="status">
             <option value="all">全部状态</option>
             <option value="public">公开</option>
             <option value="private">未公开</option>
         </select>
 
-        <select v-model="sortBy">
+        <select class="filter" v-model="sortBy">
             <option value="created-desc">最新创建</option>
             <option value="created-asc">最早创建</option>
             <option value="updated-desc">最近修改</option>
@@ -136,12 +136,12 @@
 
         <p class="page-state" v-if="shownList.length == 0">没有符合条件的项目</p>
         
-        <ol v-else>
-            <li v-for="project in shownList">
+        <ol class="project-grid" v-else>
+            <li class="project" v-for="project in shownList">
                 <h2><RouterLink v-bind:to="`/admin/projects/${project.id}`">{{ `项目标题：${project.title}` }}</RouterLink></h2>
                 <p v-if="project.summary">{{ `项目简介：${project.summary}` }}</p>
                 <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
-                <p class="project-status">{{ `项目公开状态：${project.is_public ? '公开' : '未公开'}` }}</p>
+                <p class="project-status" :class="project.is_public ? 'is-public' : 'is-private'">{{ `项目公开状态：${project.is_public ? '公开' : '未公开'}` }}</p>
                 <TechTag v-bind:techtags="project.project_techtags"/>
                 <button class="danger"
                     type="button"
@@ -172,21 +172,82 @@
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
         letter-spacing: -.025em;
     }
+
+    .page-state {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
+        background: #fff;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .page-error {
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+
+    /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
+    .list-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .list-body > * {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .list-body > .search {
+        flex: 1 1 14rem;
+    }
+    .list-body > .filter {
+        flex: 0 0 auto;
+        cursor: pointer;
+    }
+    @media (max-width: 30rem) {
+        .list-body > .filter {
+            flex: 1 1 8rem;
+        }
+    }
+
+    .list-body > .search,
+    .list-body > .filter {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: .6rem .8rem;
+        border: 1px solid #becddc;
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--ink);
+        font: inherit;
+    }
+    .list-body > .search:focus-visible,
+    .list-body > .filter:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .list-body > .search:disabled,
+    .list-body > .filter:disabled {
+        background-color: #f2f5fa;
+        color: var(--muted);
+    }
+
+    .create-link {
+        margin-bottom: 1rem;
+    }
+
     .create-link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 2.5rem;
         box-sizing: border-box;
-        padding: .5rem .85rem;
+        padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
@@ -195,77 +256,132 @@
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
     }
-    .create-link:hover {
-        background: #16487f;
+    .create-link:hover:not(:disabled) {
+        background: #edf5ff;
     }
     .create-link:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    ol {
+    .create-link:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    .create-link {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+    .create-link:hover:not(:disabled) {
+        background: #16487f;
+    }
+
+    .project-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
         gap: 1rem;
-        margin: 1rem 0 0;
+        margin: 0;
         padding: 0;
         list-style: none;
     }
-    li {
+    .project {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding: 1.25rem;
+        overflow-wrap: anywhere;
         background: #fff;
         border: 1px solid var(--line);
         border-radius: 16px;
         box-shadow: 0 6px 22px #183b5b0a;
-        min-width: 0;
-        padding: clamp(1rem, 3vw, 1.5rem);
     }
-    li h2 {
-        margin: 0 0 .6rem;
-        font-size: 1.3rem;
-        line-height: 1.35;
+
+    .project h2 {
+        margin: 0 0 .5rem;
+        font-size: 1.2rem;
+        line-height: 1.4;
     }
-    li h2 a {
+    .project h2 a {
         color: var(--ink);
         text-decoration: none;
-        text-underline-offset: .18em;
     }
-    li h2 a:hover {
-        text-decoration: underline;
+    .project h2 a:hover {
+        color: var(--accent);
     }
-    li h2 a:focus-visible {
+    .project h2 a:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    li p {
+    .project p {
         margin: .4rem 0;
         color: var(--muted);
     }
-    li .project-status {
+    .project .project-status {
         display: inline-block;
-        margin: .45rem .45rem .45rem 0;
-        padding: .18rem .6rem;
-        border-radius: 99px;
-        color: #25486e;
+        margin: 0;
+        padding: .15rem .65rem;
+        border-radius: 999px;
+        font-size: .82rem;
+        font-weight: 600;
+        margin: .25rem .4rem .5rem 0;
         background: #eaf3ff;
-        font-size: .875rem;
+        color: #25486e;
     }
-    li button.danger {
-        margin-top: .8rem;
+    .project .project-status.is-public {
+        background: #e6f6ec;
+        color: #1b7a3d;
     }
-    .page-state {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        padding: 1rem 1.25rem;
+    .project .project-status.is-private {
+        background: #eef1f5;
         color: var(--muted);
     }
-    .page-error {
+
+    /* 删除按钮贴住卡片底部 , 同一行的卡片对齐 */
+    .project > button {
+        margin-top: auto;
+    }
+
+    .project > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .95rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .project > button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    .project > button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .project > button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    .project > button.danger {
+        background: #fff2f3;
+        border-color: #efc3ca;
         color: #a22235;
     }
+    .project > button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
+    }
+
+    /* 确认框 */
     dialog {
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
@@ -273,26 +389,28 @@
         background: #fff;
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: 0 12px 40px #183b5b33;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
         background: #13243b88;
     }
+    dialog h2 {
+        margin: 0 0 .85rem;
+        font-size: 1.15rem;
+    }
     dialog p {
         margin: 0 0 .85rem;
     }
+
     dialog button {
-        margin: .45rem .35rem 0 0;
-    }
-    button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 2.5rem;
         box-sizing: border-box;
-        padding: .5rem .85rem;
+        padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
@@ -302,23 +420,28 @@
         text-decoration: none;
         cursor: pointer;
     }
-    button:hover:not(:disabled) {
+    dialog button:hover:not(:disabled) {
         background: #edf5ff;
     }
-    button:focus-visible {
+    dialog button:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    button:disabled {
+    dialog button:disabled {
         cursor: not-allowed;
         opacity: .62;
     }
-    button.danger {
-        color: #a22235;
+
+    dialog button {
+        margin: .45rem .5rem 0 0;
+    }
+
+    dialog button.danger {
         background: #fff2f3;
         border-color: #efc3ca;
+        color: #a22235;
     }
-    button.danger:hover:not(:disabled) {
+    dialog button.danger:hover:not(:disabled) {
         background: #ffe4e8;
     }
 </style>

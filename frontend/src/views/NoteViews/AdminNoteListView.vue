@@ -105,17 +105,17 @@
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
     <p class="page-state" v-else-if="noteList.length == 0">暂无笔记</p>
-    <div v-else>
+    <div class="list-body" v-else>
         
-        <input placeholder="搜索笔记标题" v-model="searchText">
+        <input class="search" type="search" placeholder="搜索笔记标题" v-model="searchText">
 
-        <select v-model="status">
+        <select class="filter" v-model="status">
             <option value="all">全部状态</option>
             <option value="public">公开</option>
             <option value="private">未公开</option>
         </select>
 
-        <select v-model="sortBy">
+        <select class="filter" v-model="sortBy">
             <option value="created-desc">最新创建</option>
             <option value="created-asc">最早创建</option>
             <option value="updated-desc">最近修改</option>
@@ -173,13 +173,93 @@
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
         line-height: 1.2;
         letter-spacing: -.025em;
+    }
+
+    .page-state {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
+        background: #fff;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .page-error {
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+
+    /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
+    .list-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .list-body > * {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .list-body > .search {
+        flex: 1 1 14rem;
+    }
+    .list-body > .filter {
+        flex: 0 0 auto;
+        cursor: pointer;
+    }
+    @media (max-width: 30rem) {
+        .list-body > .filter {
+            flex: 1 1 8rem;
+        }
+    }
+
+    .list-body > .search,
+    .list-body > .filter {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: .6rem .8rem;
+        border: 1px solid #becddc;
+        border-radius: 8px;
+        background-color: #fff;
+        color: var(--ink);
+        font: inherit;
+    }
+    .list-body > .search:focus-visible,
+    .list-body > .filter:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .list-body > .search:disabled,
+    .list-body > .filter:disabled {
+        background-color: #f2f5fa;
+        color: var(--muted);
+    }
+
+    .note-list {
+        display: grid;
+        gap: .75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .note-item {
+        min-width: 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px #183b5b0a;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .note-item:hover {
+        border-color: #a9c4e4;
+        box-shadow: 0 8px 24px #183b5b14;
+    }
+
+    .create-link {
+        margin-bottom: 1rem;
     }
 
     .create-link {
@@ -189,131 +269,112 @@
         min-height: 2.5rem;
         box-sizing: border-box;
         padding: .5rem .95rem;
-        border: 1px solid var(--accent);
-        border-radius: 8px;
-        background: var(--accent);
-        color: #fff;
-        font-weight: 600;
-        text-decoration: none;
-    }
-    .create-link:hover {
-        background: #16487f;
-    }
-    .create-link:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
-    }
-
-    .page-state {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        padding: 1rem 1.25rem;
-        color: var(--muted);
-    }
-    .page-error {
-        color: #a22235;
-    }
-
-    /* 笔记列表：一行一张卡片 [ 标题 | 公开状态 | 删除 ] , 窄屏时自动换行 */
-    .note-list {
-        display: grid;
-        gap: .75rem;
-        margin: 1rem 0 0;
-        padding: 0;
-        list-style: none;
-    }
-    .note-item {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: .5rem 1rem;
-        min-width: 0;
-        padding: .85rem 1.25rem;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        box-shadow: 0 6px 22px #183b5b0a;
-    }
-    .note-link {
-        flex: 1 1 12rem;
-        min-width: 0;
-        color: var(--ink);
-        font-size: 1.05rem;
-        font-weight: 650;
-        line-height: 1.5;
-        text-decoration: none;
-    }
-    .note-link:hover {
-        color: var(--accent);
-        text-decoration: underline;
-        text-underline-offset: .18em;
-    }
-    .note-link:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
-    }
-
-    /* 公开状态药丸 : 公开是绿色 , 未公开是灰色 */
-    .note-status {
-        margin: 0;
-        padding: .18rem .7rem;
-        border-radius: 99px;
-        background: #eef1f5;
-        color: #5a6b7d;
-        font-size: .85rem;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-    .note-status.is-public {
-        background: #e3f5ea;
-        color: #1c6b3a;
-    }
-
-    /* 按钮 : 只作用于列表卡片和对话框 , 不影响返回按钮 */
-    .note-item button,
-    dialog button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 2.5rem;
-        box-sizing: border-box;
-        padding: .5rem .85rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
         color: var(--ink);
         font: inherit;
         font-weight: 600;
+        text-decoration: none;
         cursor: pointer;
     }
-    .note-item button:hover:not(:disabled),
-    dialog button:hover:not(:disabled) {
+    .create-link:hover:not(:disabled) {
         background: #edf5ff;
     }
-    .note-item button:focus-visible,
-    dialog button:focus-visible {
+    .create-link:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    .note-item button:disabled,
-    dialog button:disabled {
+    .create-link:disabled {
         cursor: not-allowed;
         opacity: .62;
     }
-    .note-item button.danger,
-    dialog button.danger {
-        border-color: #efc3ca;
+
+    .create-link {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+    .create-link:hover:not(:disabled) {
+        background: #16487f;
+    }
+
+    /* 一行一张卡片 [ 标题 | 公开状态 | 删除 ] */
+    .note-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem 1rem;
+        padding: .85rem 1.25rem;
+    }
+    .note-link {
+        flex: 1 1 12rem;
+        min-width: 0;
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+    .note-link:hover {
+        color: var(--accent);
+    }
+    .note-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .note-status {
+        display: inline-block;
+        margin: 0;
+        padding: .15rem .65rem;
+        border-radius: 999px;
+        font-size: .82rem;
+        font-weight: 600;
+        background: #eef1f5;
+        color: var(--muted);
+    }
+    .note-status.is-public {
+        background: #e6f6ec;
+        color: #1b7a3d;
+    }
+
+    .note-item > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .95rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .note-item > button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    .note-item > button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .note-item > button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    .note-item > button.danger {
         background: #fff2f3;
+        border-color: #efc3ca;
         color: #a22235;
     }
-    .note-item button.danger:hover:not(:disabled),
-    dialog button.danger:hover:not(:disabled) {
+    .note-item > button.danger:hover:not(:disabled) {
         background: #ffe4e8;
     }
 
-    /* 删除确认框 */
+    /* 确认框 */
     dialog {
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
@@ -328,10 +389,52 @@
     dialog::backdrop {
         background: #13243b88;
     }
+    dialog h2 {
+        margin: 0 0 .85rem;
+        font-size: 1.15rem;
+    }
     dialog p {
         margin: 0 0 .85rem;
     }
+
     dialog button {
-        margin: .45rem .35rem 0 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        box-sizing: border-box;
+        padding: .5rem .95rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    dialog button:hover:not(:disabled) {
+        background: #edf5ff;
+    }
+    dialog button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    dialog button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    dialog button {
+        margin: .45rem .5rem 0 0;
+    }
+
+    dialog button.danger {
+        background: #fff2f3;
+        border-color: #efc3ca;
+        color: #a22235;
+    }
+    dialog button.danger:hover:not(:disabled) {
+        background: #ffe4e8;
     }
 </style>

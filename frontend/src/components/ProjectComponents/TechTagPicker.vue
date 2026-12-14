@@ -53,7 +53,7 @@
 <template>
     <p v-if="loading">加载中</p>
     <p v-else-if="err != ''">{{ err }}</p>
-    <div v-else>
+    <div class="tag-picker" v-else>
         <button
             v-for="tag in alltags"
             v-bind:class="{ 'tag-selected' : tags_chosen.includes(tag.name) }"
@@ -64,18 +64,19 @@
 </template>
 
 <style lang="css" scoped>
-    div {
+    .tag-picker {
         display: flex;
         flex-wrap: wrap;
         gap: .4rem;
     }
-    button {
+
+    .tag-picker > button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 2.5rem;
         box-sizing: border-box;
-        padding: .5rem .85rem;
+        padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: #fff;
@@ -84,21 +85,29 @@
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
-        border-radius: 999px;
-        min-height: 2.2rem;
-        font-size: .875rem;
     }
-    button:hover {
+    .tag-picker > button:hover:not(:disabled) {
         background: #edf5ff;
     }
-    button:focus-visible {
+    .tag-picker > button:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
-    button.tag-selected {
+    .tag-picker > button:disabled {
+        cursor: not-allowed;
+        opacity: .62;
+    }
+
+    .tag-picker > button {
+        min-height: 2.2rem;
+        padding: .3rem .85rem;
+        border-radius: 999px;
+        font-size: .875rem;
+    }
+    .tag-picker > button.tag-selected {
         background: #dbeafe;
-        color: #174b87;
         border-color: #93b5de;
+        color: #174b87;
     }
     p {
         margin: 0;
