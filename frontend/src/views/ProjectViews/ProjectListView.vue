@@ -9,6 +9,7 @@
     import TechTag from "../../components/ProjectComponents/TechTag.vue";
     import { RouterLink } from 'vue-router';
     import listHandle from "../../utils/listHandle.ts";
+    import TechTagPicker from "../../components/ProjectComponents/TechTagPicker.vue";
 
     const publicProjectList = ref<PublicProject[]>([])
     const loading = ref<boolean>(false)
@@ -40,8 +41,16 @@
         return listHandle<PublicProject>(
             publicProjectList.value,
             (x : PublicProject) => {
-                return x.title.toLowerCase().includes(searchText.value.trim().toLowerCase()) || 
-                    x.summary.toLowerCase().includes(searchText.value.trim().toLowerCase())
+                let techBool = true
+                for (const tag of selectedTechTags.value) {
+                    if (!x.project_techtags.includes(tag)) {
+                        techBool = false
+                        break
+                    }
+                }
+
+                return (x.title.toLowerCase().includes(searchText.value.trim().toLowerCase()) || 
+                    x.summary.toLowerCase().includes(searchText.value.trim().toLowerCase())) && techBool
             },
             (a : PublicProject , b : PublicProject) => {
                 if (sortBy.value == "created-desc") // 最新创建
@@ -58,6 +67,11 @@
             }
         )
     })
+
+    const selectedTechTags = ref<string[]>([])
+    function handleSelect(tags : string[]) {
+        selectedTechTags.value = [...tags]
+    }
 </script>
 
 <template>
@@ -78,6 +92,15 @@
             <option value="updated-desc">最近修改</option>
             <option value="updated-asc">最早修改</option>
         </select>
+
+        <div>
+            <p>按技术栈标签筛选</p>
+            <TechTagPicker
+                :tags="selectedTechTags"
+                @select="handleSelect"
+            />
+            <button type="button" @click="selectedTechTags = []">清除筛选</button>
+        </div>
 
         <p class="page-state" v-if="shownList.length == 0">没有符合条件的项目</p>
 

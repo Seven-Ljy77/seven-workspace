@@ -3,7 +3,7 @@
 <!-- frontend\src\views\ProjectViews\AdminProjectEditView.vue -->
 
 <script setup lang="ts">
-    import { onMounted , ref } from 'vue';
+    import { onMounted , ref , watch } from 'vue';
     import { request } from '../../api/api';
     import { type TechTag } from '../../types/project';
 
@@ -12,6 +12,10 @@
     }>()
 
     const tags_chosen = ref<string[]>([...props.tags])
+    watch(
+        () => props.tags,
+        (v) => { tags_chosen.value = [...v] }
+    )
     
     const emit = defineEmits<{
         select : [tags : string[]]
