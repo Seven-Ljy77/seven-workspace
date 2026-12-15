@@ -196,6 +196,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -207,15 +209,15 @@
     .page-state {
         margin: 0;
         padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     .tag-actions {
@@ -224,10 +226,10 @@
         align-items: center;
         gap: .55rem;
         padding: 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
 
     .tag-actions > button {
@@ -239,7 +241,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -247,7 +249,7 @@
         cursor: pointer;
     }
     .tag-actions > button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .tag-actions > button:focus-visible {
         outline: 2px solid var(--accent);
@@ -259,12 +261,12 @@
     }
 
     .tag-actions > button.create {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     .tag-actions > button.create:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 
     /* 新建按钮独占一行 , 下面是所有标签 */
@@ -276,15 +278,15 @@
     .tag-actions > button.tag-item {
         min-height: 2.2rem;
         padding: .3rem .95rem;
-        border-color: #d3e3f6;
+        border-color: var(--soft);
         border-radius: 999px;
-        background: #edf5ff;
-        color: #25486e;
+        background: var(--hover);
+        color: var(--selected-ink);
         font-size: .875rem;
     }
     .tag-actions > button.tag-item:hover {
-        border-color: #93b5de;
-        background: #dbeafe;
+        border-color: #498aca;
+        background: var(--selected);
     }
     .tag-input {
         width: 100%;
@@ -296,9 +298,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -307,7 +309,7 @@
         outline-offset: 2px;
     }
     .tag-input:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
@@ -316,15 +318,16 @@
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
         padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 12px 40px #183b5b33;
+        box-shadow: 0 12px 40px #0006;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
-        background: #13243b88;
+        background: #01040ac9;
+        backdrop-filter: blur(5px);
     }
     dialog h2 {
         margin: 0 0 .85rem;
@@ -343,7 +346,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -351,7 +354,7 @@
         cursor: pointer;
     }
     dialog button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     dialog button:focus-visible {
         outline: 2px solid var(--accent);
@@ -367,12 +370,12 @@
     }
 
     dialog button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     dialog button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 
     dialog form button[type="submit"] {
@@ -384,7 +387,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -392,7 +395,7 @@
         cursor: pointer;
     }
     dialog form button[type="submit"]:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     dialog form button[type="submit"]:focus-visible {
         outline: 2px solid var(--accent);
@@ -404,11 +407,11 @@
     }
 
     dialog form button[type="submit"] {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     dialog form button[type="submit"]:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 </style>

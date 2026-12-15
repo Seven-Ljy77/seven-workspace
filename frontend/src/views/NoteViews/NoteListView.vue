@@ -94,6 +94,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -104,16 +106,16 @@
 
     .page-state {
         margin: 0;
-        padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        padding: 2rem 1.25rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
@@ -145,9 +147,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -158,31 +160,23 @@
     }
     .list-body > .search:disabled,
     .list-body > .filter:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
     .note-list {
-        display: grid;
-        gap: .75rem;
-        margin: 0;
+        margin: .75rem 0;
         padding: 0;
         list-style: none;
+        border-top: 1px solid var(--line);
     }
     .note-item {
-        min-width: 0;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
-        transition: border-color .15s, box-shadow .15s;
+        border-bottom: 1px solid var(--line);
+        transition: background-color .16s;
     }
     .note-item:hover {
-        border-color: #a9c4e4;
-        box-shadow: 0 8px 24px #183b5b14;
+        background: var(--panel);
     }
-
-    /* 整张卡片都可点击 */
     .note-link {
         display: flex;
         align-items: center;
@@ -196,7 +190,7 @@
         overflow-wrap: anywhere;
     }
     .note-link::after {
-        content: "→";
+        content: "↗";
         color: var(--accent);
     }
     .note-link:focus-visible {

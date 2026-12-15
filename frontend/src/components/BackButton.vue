@@ -22,15 +22,15 @@
         padding: .5rem 1rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--accent);
         font: inherit;
         font-weight: 600;
         cursor: pointer;
     }
     .back-button:hover {
-        background: #eaf3ff;
-        border-color: #a9c4e4;
+        background: var(--soft);
+        border-color: #457abe;
     }
     .back-button:focus-visible {
         outline: 2px solid var(--accent);

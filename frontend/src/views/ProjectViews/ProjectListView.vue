@@ -106,9 +106,14 @@
 
         <div class="project-grid" v-else>
             <div v-for="project in shownList" class="project">
-                <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
-                <p v-if="project.summary">{{ `简介：${project.summary}` }}</p>
-                <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
+                <div class="project-meta">
+                    <span aria-hidden="true">&lt;/&gt;</span>
+                    <span class="project-status" :class="{ complete: project.is_completed }">
+                        {{ project.is_completed ? '已完成' : '进行中' }}
+                    </span>
+                </div>
+                <h2><RouterLink :to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
+                <p v-if="project.summary">{{ project.summary }}</p>
                 <TechTag v-bind:techtags="project.project_techtags"/>
             </div>
         </div>
@@ -125,6 +130,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -135,16 +142,16 @@
 
     .page-state {
         margin: 0;
-        padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        padding: 2rem 1.25rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
@@ -176,9 +183,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -189,7 +196,7 @@
     }
     .list-body > .search:disabled,
     .list-body > .filter:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
@@ -201,15 +208,15 @@
     .project {
         min-width: 0;
         padding: 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
         transition: border-color .15s, box-shadow .15s;
     }
     .project:hover {
-        border-color: #a9c4e4;
-        box-shadow: 0 8px 24px #183b5b14;
+        border-color: #457abe;
+        box-shadow: 0 8px 28px #1f68c51c;
     }
 
     .project h2 {
@@ -232,25 +239,35 @@
         margin: .4rem 0;
         color: var(--muted);
     }
-    .project .project-status {
+    .project-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+        color: var(--accent);
+        font: 600 1.3rem Consolas, monospace;
+    }
+    .project-status {
+        font: 500 .85rem 'Microsoft YaHei', sans-serif;
+    }
+    .project-status::before {
+        content: '';
         display: inline-block;
-        margin: 0;
-        padding: .15rem .65rem;
-        border-radius: 999px;
-        font-size: .82rem;
-        font-weight: 600;
-        margin: .25rem .4rem .5rem 0;
-        background: #eaf3ff;
-        color: #25486e;
+        width: .45rem;
+        height: .45rem;
+        margin-right: .45rem;
+        border-radius: 50%;
+        background: currentColor;
+        vertical-align: middle;
     }
-    .project .project-status.is-public {
-        background: #e6f6ec;
-        color: #1b7a3d;
+    .complete { color: var(--success); }
+    .project h2 a::after {
+        content: ' ↗';
+        color: var(--accent);
+        font-weight: 400;
     }
-    .project .project-status.is-private {
-        background: #eef1f5;
-        color: var(--muted);
-    }
+    .project :deep(.tag-label) { display: none; }
+    .project :deep(.tag-section) { margin-top: 1.25rem; }
 
     /* 技术栈标签筛选 : 标题独占一行 , 下面是标签 , 清除按钮跟在最后 */
     .tag-filter {
@@ -259,7 +276,7 @@
         align-items: center;
         gap: .5rem .75rem;
         padding: .85rem 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
     }
@@ -277,17 +294,17 @@
     .clear-tags {
         min-height: 2.2rem;
         padding: .3rem .85rem;
-        border: 1px solid #efc3ca;
+        border: 1px solid var(--danger-line);
         border-radius: 999px;
-        background: #fff2f3;
-        color: #a22235;
+        background: var(--danger-bg);
+        color: var(--danger);
         font: inherit;
         font-size: .875rem;
         font-weight: 600;
         cursor: pointer;
     }
     .clear-tags:hover {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
     .clear-tags:focus-visible {
         outline: 2px solid var(--accent);

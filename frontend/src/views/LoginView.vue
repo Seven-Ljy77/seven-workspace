@@ -77,6 +77,15 @@
 </template>
 
 <style lang="css" scoped>
+    .auth-title::before {
+        content: '';
+        display: block;
+        margin: 0 auto .8rem;
+        width: 4rem;
+        height: 4rem;
+        background: url('/seven.png') center / contain;
+
+    }
     .auth-title {
         margin: 0 0 1.25rem;
         font-size: clamp(1.65rem, 4vw, 2.3rem);
@@ -90,10 +99,10 @@
         max-width: 24rem;
         margin: 0 auto;
         padding: clamp(1.25rem, 5vw, 2rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .login-input {
         width: 100%;
@@ -104,9 +113,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -115,7 +124,7 @@
         outline-offset: 2px;
     }
     .login-input:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
@@ -128,7 +137,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -136,7 +145,7 @@
         cursor: pointer;
     }
     .login-button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .login-button:focus-visible {
         outline: 2px solid var(--accent);
@@ -148,12 +157,12 @@
     }
 
     .login-button {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     .login-button:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 
     p {

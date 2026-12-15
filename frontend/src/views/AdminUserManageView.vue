@@ -149,6 +149,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -160,15 +162,15 @@
     .page-state {
         margin: 0;
         padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     .user-list {
@@ -183,10 +185,10 @@
         min-width: 0;
         padding: 1.25rem;
         overflow-wrap: anywhere;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .user-card p {
         margin: .35rem 0;
@@ -210,7 +212,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -219,7 +221,7 @@
     }
     .status-controls > button:hover:not(:disabled),
     .user-card > button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .status-controls > button:focus-visible,
     .user-card > button:focus-visible {
@@ -243,8 +245,8 @@
         border-left: 0;
     }
     .status-controls > button.status-selected {
-        background: #dbeafe;
-        color: #174b87;
+        background: var(--selected);
+        color: var(--selected-ink);
         opacity: 1;
         cursor: default;
     }
@@ -253,12 +255,12 @@
     }
 
     .user-card > button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     .user-card > button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 
     /* 确认框 */
@@ -266,15 +268,16 @@
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
         padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 12px 40px #183b5b33;
+        box-shadow: 0 12px 40px #0006;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
-        background: #13243b88;
+        background: #01040ac9;
+        backdrop-filter: blur(5px);
     }
     dialog h2 {
         margin: 0 0 .85rem;
@@ -293,7 +296,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -301,7 +304,7 @@
         cursor: pointer;
     }
     dialog button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     dialog button:focus-visible {
         outline: 2px solid var(--accent);
@@ -317,11 +320,11 @@
     }
 
     dialog button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     dialog button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 </style>

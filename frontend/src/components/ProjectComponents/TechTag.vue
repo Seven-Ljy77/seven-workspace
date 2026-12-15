@@ -38,10 +38,10 @@
         box-sizing: border-box;
         margin: 0;
         padding: .15rem .65rem;
-        border: 1px solid #d3e3f6;
+        border: 1px solid var(--soft);
         border-radius: 999px;
-        background: #edf5ff;
-        color: #25486e;
+        background: var(--soft);
+        color: var(--selected-ink);
         font-size: .82rem;
     }
 </style>

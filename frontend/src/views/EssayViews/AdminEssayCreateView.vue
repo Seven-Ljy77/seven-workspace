@@ -207,6 +207,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -226,10 +228,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.15rem 1.25rem;
         padding: clamp(1rem, 4vw, 2rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .essay-form > * {
         grid-column: 1 / -1;
@@ -246,14 +248,14 @@
         width: 100%;
         min-width: 0;
         padding: .7rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
     }
     .essay-form input:not(.file-input):disabled {
-        background: #f2f5fa;
+        background: var(--soft);
         color: var(--muted);
     }
     .essay-form input:not(.file-input):focus-visible,
@@ -272,14 +274,14 @@
         padding: .5rem .85rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
         cursor: pointer;
     }
     .essay-form button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .essay-form button:focus-visible {
         outline: 2px solid var(--accent);
@@ -292,11 +294,11 @@
     .essay-form > button[type="submit"] {
         justify-self: start;
         border-color: var(--accent);
-        background: var(--accent);
+        background: var(--primary);
         color: #fff;
     }
     .essay-form > button[type="submit"]:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 
     /* 分段按钮 : 两个互斥的选项连在一起 , 当前选中项就是被禁用的那个 */
@@ -316,9 +318,9 @@
     }
     .essay-form .segmented button:disabled {
         position: relative;
-        border-color: #93b5de;
-        background: #dbeafe;
-        color: #174b87;
+        border-color: #498aca;
+        background: var(--selected);
+        color: var(--selected-ink);
         opacity: 1;
         cursor: default;
     }
@@ -333,7 +335,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--accent);
         font-weight: 600;
         cursor: pointer;
@@ -342,8 +344,8 @@
         justify-self: start;
     }
     .upload-button:hover {
-        background: #eaf3ff;
-        border-color: #a9c4e4;
+        background: var(--soft);
+        border-color: #457abe;
     }
     .file-input {
         position: absolute;
@@ -390,8 +392,8 @@
     }
     .textarea-section > textarea {
         padding: .9rem 1rem;
-        border: 1px solid #becddc;
-        background: #fff;
+        border: 1px solid var(--control-line);
+        background: var(--panel);
         color: var(--ink);
         font-family: Consolas, "SFMono-Regular", "Cascadia Mono", monospace;
         font-size: .92rem;
@@ -402,7 +404,7 @@
     .textarea-section > .editor-preview {
         padding: .9rem 1.15rem;
         border: 1px solid var(--line);
-        background: #fbfdff;
+        background: var(--panel);
     }
 
     /* 窄屏时输入框和预览区上下排列 */
@@ -427,15 +429,16 @@
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
         padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 12px 40px #183b5b33;
+        box-shadow: 0 12px 40px #0006;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
-        background: #13243b88;
+        background: #01040ac9;
+        backdrop-filter: blur(5px);
     }
     dialog p {
         margin: 0 0 .85rem;
@@ -450,14 +453,14 @@
         padding: .5rem .85rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
         cursor: pointer;
     }
     dialog button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     dialog button:focus-visible {
         outline: 2px solid var(--accent);
@@ -469,18 +472,18 @@
     }
     dialog button.primary {
         border-color: var(--accent);
-        background: var(--accent);
+        background: var(--primary);
         color: #fff;
     }
     dialog button.primary:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
     dialog button.danger {
-        border-color: #efc3ca;
-        background: #fff2f3;
-        color: #a22235;
+        border-color: var(--danger-line);
+        background: var(--danger-bg);
+        color: var(--danger);
     }
     dialog button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 </style>

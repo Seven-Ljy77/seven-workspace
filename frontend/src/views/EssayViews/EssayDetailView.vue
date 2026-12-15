@@ -65,6 +65,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -78,26 +80,27 @@
     }
 
     .page-state {
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
         padding: 1rem 1.25rem;
         color: var(--muted);
     }
     .page-error {
-        color: #a22235;
+        color: var(--danger);
     }
 
     /* 文章卡片：标题、时间、正文放在同一张卡片里，限制宽度以保证阅读行宽 */
     .essay-article {
         box-sizing: border-box;
-        max-width: 100%;
+        max-width: 52rem;
+        margin-inline: auto;
         padding: clamp(1.25rem, 4vw, 2.25rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .essay-title {
         margin: 0 0 .6rem;

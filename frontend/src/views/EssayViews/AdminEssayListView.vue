@@ -170,6 +170,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -180,16 +182,16 @@
 
     .page-state {
         margin: 0;
-        padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        padding: 2rem 1.25rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
@@ -221,9 +223,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -234,7 +236,7 @@
     }
     .list-body > .search:disabled,
     .list-body > .filter:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
@@ -247,15 +249,15 @@
     }
     .essay-item {
         min-width: 0;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
         transition: border-color .15s, box-shadow .15s;
     }
     .essay-item:hover {
-        border-color: #a9c4e4;
-        box-shadow: 0 8px 24px #183b5b14;
+        border-color: #457abe;
+        box-shadow: 0 8px 28px #1f68c51c;
     }
 
     .create-link {
@@ -271,7 +273,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -279,7 +281,7 @@
         cursor: pointer;
     }
     .create-link:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .create-link:focus-visible {
         outline: 2px solid var(--accent);
@@ -291,12 +293,12 @@
     }
 
     .create-link {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     .create-link:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 
     /* 一行一张卡片 [ 标题 | 公开状态 | 删除 ] */
@@ -329,12 +331,12 @@
         border-radius: 999px;
         font-size: .82rem;
         font-weight: 600;
-        background: #eef1f5;
+        background: var(--soft);
         color: var(--muted);
     }
     .essay-status.is-public {
-        background: #e6f6ec;
-        color: #1b7a3d;
+        background: var(--success-bg);
+        color: var(--success);
     }
 
     .essay-item > button {
@@ -346,7 +348,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -354,7 +356,7 @@
         cursor: pointer;
     }
     .essay-item > button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .essay-item > button:focus-visible {
         outline: 2px solid var(--accent);
@@ -366,12 +368,12 @@
     }
 
     .essay-item > button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     .essay-item > button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 
     /* 确认框 */
@@ -379,15 +381,16 @@
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
         padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 12px 40px #183b5b33;
+        box-shadow: 0 12px 40px #0006;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
-        background: #13243b88;
+        background: #01040ac9;
+        backdrop-filter: blur(5px);
     }
     dialog h2 {
         margin: 0 0 .85rem;
@@ -406,7 +409,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -414,7 +417,7 @@
         cursor: pointer;
     }
     dialog button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     dialog button:focus-visible {
         outline: 2px solid var(--accent);
@@ -430,11 +433,11 @@
     }
 
     dialog button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     dialog button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 </style>

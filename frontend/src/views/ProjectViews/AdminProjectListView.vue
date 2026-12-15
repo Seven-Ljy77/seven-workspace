@@ -192,6 +192,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -202,16 +204,16 @@
 
     .page-state {
         margin: 0;
-        padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        padding: 2rem 1.25rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     /* 工具栏 : 搜索框占满剩余宽度 , 下拉框靠右 , 列表独占下一行 */
@@ -243,9 +245,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -256,7 +258,7 @@
     }
     .list-body > .search:disabled,
     .list-body > .filter:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
@@ -273,7 +275,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -281,7 +283,7 @@
         cursor: pointer;
     }
     .create-link:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .create-link:focus-visible {
         outline: 2px solid var(--accent);
@@ -293,12 +295,12 @@
     }
 
     .create-link {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     .create-link:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 
     .project-grid {
@@ -316,10 +318,10 @@
         min-width: 0;
         padding: 1.25rem;
         overflow-wrap: anywhere;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
 
     .project h2 {
@@ -350,15 +352,15 @@
         font-size: .82rem;
         font-weight: 600;
         margin: .25rem .4rem .5rem 0;
-        background: #eaf3ff;
-        color: #25486e;
+        background: var(--soft);
+        color: var(--selected-ink);
     }
     .project .project-status.is-public {
-        background: #e6f6ec;
-        color: #1b7a3d;
+        background: var(--success-bg);
+        color: var(--success);
     }
     .project .project-status.is-private {
-        background: #eef1f5;
+        background: var(--soft);
         color: var(--muted);
     }
 
@@ -376,7 +378,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -384,7 +386,7 @@
         cursor: pointer;
     }
     .project > button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .project > button:focus-visible {
         outline: 2px solid var(--accent);
@@ -396,12 +398,12 @@
     }
 
     .project > button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     .project > button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 
     /* 确认框 */
@@ -409,15 +411,16 @@
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
         padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 12px 40px #183b5b33;
+        box-shadow: 0 12px 40px #0006;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
-        background: #13243b88;
+        background: #01040ac9;
+        backdrop-filter: blur(5px);
     }
     dialog h2 {
         margin: 0 0 .85rem;
@@ -436,7 +439,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -444,7 +447,7 @@
         cursor: pointer;
     }
     dialog button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     dialog button:focus-visible {
         outline: 2px solid var(--accent);
@@ -460,12 +463,12 @@
     }
 
     dialog button.danger {
-        background: #fff2f3;
-        border-color: #efc3ca;
-        color: #a22235;
+        background: var(--danger-bg);
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
     dialog button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 
     /* 技术栈标签筛选 : 标题独占一行 , 下面是标签 , 清除按钮跟在最后 */
@@ -475,7 +478,7 @@
         align-items: center;
         gap: .5rem .75rem;
         padding: .85rem 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
     }
@@ -493,17 +496,17 @@
     .clear-tags {
         min-height: 2.2rem;
         padding: .3rem .85rem;
-        border: 1px solid #efc3ca;
+        border: 1px solid var(--danger-line);
         border-radius: 999px;
-        background: #fff2f3;
-        color: #a22235;
+        background: var(--danger-bg);
+        color: var(--danger);
         font: inherit;
         font-size: .875rem;
         font-weight: 600;
         cursor: pointer;
     }
     .clear-tags:hover {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
     .clear-tags:focus-visible {
         outline: 2px solid var(--accent);

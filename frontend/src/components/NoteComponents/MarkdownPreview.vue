@@ -112,7 +112,8 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
     .markdown-body {
         min-width: 0;
         color: var(--ink);
-        line-height: 1.8;
+        font-size: 1.0625rem;
+        line-height: 1.9;
         overflow-wrap: anywhere;
     }
     .markdown-body > :deep(:first-child) {
@@ -183,15 +184,15 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
         text-underline-offset: .18em;
     }
     .markdown-body :deep(a:hover) {
-        color: #16487f;
+        color: var(--ink);
     }
 
     /* 行内代码 */
     .markdown-body :deep(code) {
         padding: .15em .4em;
         border-radius: 5px;
-        background: #eaf1f9;
-        color: #14406f;
+        background: var(--soft);
+        color: var(--selected-ink);
         font-family: Consolas, "SFMono-Regular", "Cascadia Mono", monospace;
         font-size: .88em;
     }
@@ -204,8 +205,8 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
         padding: 1rem 1.15rem;
         overflow-x: auto;
         border-radius: 12px;
-        background: #13243b;
-        color: #e4ecf6;
+        background: var(--code-bg);
+        color: var(--code-ink);
         line-height: 1.65;
     }
     .markdown-body :deep(pre code) {
@@ -222,9 +223,9 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
     .markdown-body :deep(blockquote) {
         margin: 0 0 1.1em;
         padding: .6em 1.1em;
-        border-left: 4px solid #93b5de;
+        border-left: 4px solid #498aca;
         border-radius: 0 8px 8px 0;
-        background: #f1f6fc;
+        background: var(--soft);
         color: var(--muted);
     }
     .markdown-body :deep(blockquote > :last-child) {
@@ -253,12 +254,12 @@ auth 表示是否需要携带 Token 预取每个 img 图片链接
         border: 1px solid var(--line);
     }
     .markdown-body :deep(th) {
-        background: #eef4fb;
+        background: var(--soft);
         font-weight: 700;
         text-align: left;
     }
     .markdown-body :deep(tbody tr:nth-child(even)) {
-        background: #f7fafd;
+        background: var(--soft);
     }
 
     /* 图片 */

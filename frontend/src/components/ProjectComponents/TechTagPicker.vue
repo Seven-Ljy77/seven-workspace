@@ -83,7 +83,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--field);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -91,7 +91,7 @@
         cursor: pointer;
     }
     .tag-picker > button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .tag-picker > button:focus-visible {
         outline: 2px solid var(--accent);
@@ -109,9 +109,9 @@
         font-size: .875rem;
     }
     .tag-picker > button.tag-selected {
-        background: #dbeafe;
-        border-color: #93b5de;
-        color: #174b87;
+        background: var(--selected);
+        border-color: #498aca;
+        color: var(--selected-ink);
     }
     p {
         margin: 0;

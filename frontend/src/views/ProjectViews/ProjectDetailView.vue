@@ -72,6 +72,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -83,25 +85,25 @@
     .page-state {
         margin: 0;
         padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     .project-detail {
         min-width: 0;
         padding: clamp(1rem, 4vw, 2rem);
         overflow-wrap: anywhere;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .project-detail h2 {
         margin: 0 0 1rem;
@@ -135,8 +137,8 @@
         border-radius: 999px;
         font-size: .82rem;
         font-weight: 600;
-        background: #eaf3ff;
-        color: #25486e;
+        background: var(--soft);
+        color: var(--selected-ink);
     }
     .project-detail .project-meta {
         margin: .15rem 0;

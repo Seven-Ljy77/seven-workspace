@@ -160,6 +160,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -171,15 +173,15 @@
     .page-state {
         margin: 0;
         padding: 1.5rem 1.25rem;
-        background: #fff;
-        border: 1px dashed var(--line);
+        background: var(--panel);
+        border: 1px solid var(--line);
         border-radius: 16px;
         color: var(--muted);
         text-align: center;
     }
     .page-error {
-        border-color: #efc3ca;
-        color: #a22235;
+        border-color: var(--danger-line);
+        color: var(--danger);
     }
 
     .project-form {
@@ -188,10 +190,10 @@
         gap: 1.1rem 1.25rem;
         min-width: 0;
         padding: clamp(1rem, 4vw, 2rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .project-form > * {
         min-width: 0;
@@ -216,9 +218,9 @@
         min-width: 0;
         min-height: 2.75rem;
         padding: .6rem .8rem;
-        border: 1px solid #becddc;
+        border: 1px solid var(--control-line);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--field);
         color: var(--ink);
         font: inherit;
     }
@@ -227,7 +229,7 @@
         outline-offset: 2px;
     }
     .project-form input:disabled {
-        background-color: #f2f5fa;
+        background-color: var(--soft);
         color: var(--muted);
     }
 
@@ -246,7 +248,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -254,7 +256,7 @@
         cursor: pointer;
     }
     .status-controls > button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .status-controls > button:focus-visible {
         outline: 2px solid var(--accent);
@@ -276,8 +278,8 @@
         border-left: 0;
     }
     .status-controls > button:disabled {
-        background: #dbeafe;
-        color: #174b87;
+        background: var(--selected);
+        color: var(--selected-ink);
         opacity: 1;
         cursor: default;
     }
@@ -295,7 +297,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -303,7 +305,7 @@
         cursor: pointer;
     }
     .project-form > button[type="submit"]:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .project-form > button[type="submit"]:focus-visible {
         outline: 2px solid var(--accent);
@@ -315,12 +317,12 @@
     }
 
     .project-form > button[type="submit"] {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     .project-form > button[type="submit"]:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 
     @media (max-width: 38rem) {

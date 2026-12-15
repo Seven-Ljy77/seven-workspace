@@ -243,6 +243,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -257,7 +259,7 @@
         text-align: center;
     }
     .page-error {
-        color: #a22235;
+        color: var(--danger);
     }
 
     .config-page {
@@ -269,10 +271,10 @@
     /* 笔记编号 / 标题 */
     .config-meta {
         padding: .85rem 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .config-meta p {
         margin: .15rem 0;
@@ -298,10 +300,10 @@
         gap: .6rem .75rem;
         min-width: 0;
         padding: 1rem 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
     }
     .link-item > .link-text   { grid-area: text; }
     .link-item > .upload-button { grid-area: upload; }
@@ -316,7 +318,7 @@
     .link-item .link-text {
         min-width: 0;
         padding: .35rem .6rem;
-        background: #f3f8ff;
+        background: var(--soft);
         border-radius: 8px;
         font-family: ui-monospace, Consolas, monospace;
         font-size: .9rem;
@@ -331,16 +333,16 @@
         font-weight: 600;
     }
     .link-item .status-Configured {
-        background: #e6f6ec;
-        color: #1b7a3d;
+        background: var(--success-bg);
+        color: var(--success);
     }
     .link-item .status-External {
-        background: #e8f1ff;
+        background: var(--soft);
         color: var(--accent);
     }
     .link-item .status-PendingUpload {
-        background: #fff4dd;
-        color: #8a5a00;
+        background: var(--warning-bg);
+        color: var(--warning);
     }
 
     .link-item .link-preview {
@@ -350,10 +352,10 @@
         object-fit: contain;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #f7fbff;
+        background: var(--soft);
     }
     .link-item .preview-failed {
-        color: #a22235;
+        color: var(--danger);
         font-size: .9rem;
     }
 
@@ -367,15 +369,15 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--accent);
         font-weight: 600;
         white-space: nowrap;
         cursor: pointer;
     }
     .upload-button:hover {
-        background: #eaf3ff;
-        border-color: #a9c4e4;
+        background: var(--soft);
+        border-color: #457abe;
     }
     .file-input {
         position: absolute;
@@ -404,7 +406,7 @@
         padding: .5rem .85rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -413,7 +415,7 @@
     }
     .link-item > button:hover:not(:disabled),
     dialog button:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .link-item > button:focus-visible,
     dialog button:focus-visible {
@@ -427,22 +429,22 @@
     }
     .link-item > button.danger,
     dialog button.danger {
-        border-color: #efc3ca;
-        background: #fff2f3;
-        color: #a22235;
+        border-color: var(--danger-line);
+        background: var(--danger-bg);
+        color: var(--danger);
     }
     .link-item > button.danger:hover:not(:disabled),
     dialog button.danger:hover:not(:disabled) {
-        background: #ffe4e8;
+        background: var(--danger-hover);
     }
 
     /* 正文预览 : 卡片 + 小标题 */
     .config-preview {
         padding: clamp(1rem, 3vw, 1.75rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
         min-width: 0;
     }
     .config-preview .preview-title {
@@ -460,15 +462,16 @@
         box-sizing: border-box;
         width: min(28rem, calc(100% - 2rem));
         padding: clamp(1rem, 4vw, 1.65rem);
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 12px 40px #183b5b33;
+        box-shadow: 0 12px 40px #0006;
         color: var(--ink);
         overflow-wrap: anywhere;
     }
     dialog::backdrop {
-        background: #13243b88;
+        background: #01040ac9;
+        backdrop-filter: blur(5px);
     }
     dialog h2 {
         margin: 0 0 .85rem;

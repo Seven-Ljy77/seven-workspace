@@ -24,6 +24,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -43,10 +45,10 @@
         box-sizing: border-box;
         margin: 0 .85rem .85rem 0;
         padding: 1rem 1.25rem;
-        background: #fff;
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 6px 22px #183b5b0a;
+        box-shadow: var(--shadow);
         color: var(--ink);
         font-weight: 600;
         text-decoration: none;
@@ -57,8 +59,8 @@
         color: var(--accent);
     }
     .admin-link:hover {
-        border-color: #a9c4e4;
-        box-shadow: 0 8px 24px #183b5b14;
+        border-color: #457abe;
+        box-shadow: 0 8px 28px #1f68c51c;
     }
     .admin-link:focus-visible {
         outline: 2px solid var(--accent);

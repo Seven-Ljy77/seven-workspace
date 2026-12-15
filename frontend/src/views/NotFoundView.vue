@@ -20,6 +20,8 @@
         margin-bottom: 1.25rem;
     }
     .page-heading h1 {
+        border-left: .25rem solid var(--accent);
+        padding-left: .75rem;
         min-width: 0;
         margin: 0;
         overflow-wrap: anywhere;
@@ -41,7 +43,7 @@
         padding: .5rem .95rem;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--panel);
         color: var(--ink);
         font: inherit;
         font-weight: 600;
@@ -49,7 +51,7 @@
         cursor: pointer;
     }
     .home-action:hover:not(:disabled) {
-        background: #edf5ff;
+        background: var(--hover);
     }
     .home-action:focus-visible {
         outline: 2px solid var(--accent);
@@ -61,11 +63,11 @@
     }
 
     .home-action {
-        background: var(--accent);
+        background: var(--primary);
         border-color: var(--accent);
         color: #fff;
     }
     .home-action:hover:not(:disabled) {
-        background: #16487f;
+        background: #2254b8;
     }
 </style>
