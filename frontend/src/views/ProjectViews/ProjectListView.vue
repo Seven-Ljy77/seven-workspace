@@ -93,13 +93,13 @@
             <option value="updated-asc">最早修改</option>
         </select>
 
-        <div>
-            <p>按技术栈标签筛选</p>
+        <div class="tag-filter">
+            <p class="tag-filter-label">按技术栈标签筛选</p>
             <TechTagPicker
                 :tags="selectedTechTags"
                 @select="handleSelect"
             />
-            <button type="button" @click="selectedTechTags = []">清除筛选</button>
+            <button class="clear-tags" type="button" v-if="selectedTechTags.length > 0" @click="selectedTechTags = []">清除筛选</button>
         </div>
 
         <p class="page-state" v-if="shownList.length == 0">没有符合条件的项目</p>
@@ -250,5 +250,47 @@
     .project .project-status.is-private {
         background: #eef1f5;
         color: var(--muted);
+    }
+
+    /* 技术栈标签筛选 : 标题独占一行 , 下面是标签 , 清除按钮跟在最后 */
+    .tag-filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem .75rem;
+        padding: .85rem 1.25rem;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+    }
+    .tag-filter-label {
+        flex: 1 1 100%;
+        margin: 0;
+        color: var(--muted);
+        font-size: .875rem;
+        font-weight: 600;
+    }
+    .tag-filter > :not(.tag-filter-label):not(.clear-tags) {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .clear-tags {
+        min-height: 2.2rem;
+        padding: .3rem .85rem;
+        border: 1px solid #efc3ca;
+        border-radius: 999px;
+        background: #fff2f3;
+        color: #a22235;
+        font: inherit;
+        font-size: .875rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .clear-tags:hover {
+        background: #ffe4e8;
+    }
+    .clear-tags:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
     }
 </style>
