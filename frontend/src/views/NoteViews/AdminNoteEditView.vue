@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import BackButton from '../../components/BackButton.vue';
-    import { ref , useTemplateRef, watch } from 'vue';
-    import { type PrivateDetailedNote } from '../../types/note.ts';
+    import { computed, ref , useTemplateRef, watch } from 'vue';
+    import { type PrivateDetailedNote , type NotePictureInfo } from '../../types/note.ts';
     import { request } from '../../api/api.ts';
     import { useRoute } from 'vue-router';
     import { showToast } from '../../utils/toastTrigger.ts';
@@ -22,9 +22,41 @@
 
     const preview_on = ref<boolean>(true)
 
+    // 图片信息的状态必须写在 watch 前面 : watch 的 immediate 会在初始化时就调用 load...PicInfo
+    const data = ref<NotePictureInfo | null>(null)
+    const ifExistPendingUpload = computed(() => {
+        if (!data.value)
+            return false
+
+        for (const link of data.value.links)
+            if (link.status == "PendingUpload")
+                return true
+        return false
+    })
+
+    const pictureInfoLoading = ref<boolean>(false)
+    const pictureInfoErr = ref<string>("")
+    async function loadNotePicInfo() {
+        try {
+            pictureInfoLoading.value = true
+            pictureInfoErr.value = ""
+            data.value = await request<NotePictureInfo>(`/api/note/${route.params.id}/picture` , {} , true)
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "未知错误"
+            console.log(msg)
+            pictureInfoErr.value = msg
+            showToast(msg , true)
+        } finally {
+            pictureInfoLoading.value = false
+        }
+    }
+
     watch(
         () => route.params.id,
-        () => loadNote(),
+        () => {
+            loadNote()
+            loadNotePicInfo()
+        },
         { immediate: true }
     )
 
@@ -73,6 +105,7 @@
             showToast("保存成功！" , false)
             flag = true
             note.value = {...draft.value}
+            loadNotePicInfo()
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
             submit_err.value = msg
@@ -217,6 +250,10 @@
                     type="button"
                     @click="configurePicture()"
                 >配置当前笔记图片</button>
+
+                <p v-if="pictureInfoLoading"></p>
+                <p class="picture-hint is-error" v-else-if="pictureInfoErr != ''">{{ pictureInfoErr }}</p>
+                <p class="picture-hint" v-else-if="ifExistPendingUpload">当前笔记有图片待上传</p>
             </div>
 
             <div class="field-content">
@@ -592,5 +629,47 @@
     }
     dialog button.danger:hover:not(:disabled) {
         background: var(--danger-hover);
+    }
+
+    /* 配置图片按钮 + 待上传提示 : 同一行 , 提示用琥珀色标签突出 */
+    .field-picture {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .6rem .9rem;
+    }
+    .field-picture > .picture-hint {
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+        padding: .4rem .9rem;
+        border: 1px solid #f0d9a4;
+        border-radius: 999px;
+        background: #fff4dd;
+        color: #8a5a00;
+        font-size: .9rem;
+        font-weight: 600;
+    }
+    .field-picture > .picture-hint::before {
+        content: "!";
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 1.15rem;
+        height: 1.15rem;
+        margin-right: .5rem;
+        border-radius: 50%;
+        background: #8a5a00;
+        color: #fff;
+        font-size: .75rem;
+        font-weight: 800;
+    }
+    .field-picture > .picture-hint.is-error {
+        border-color: #efc3ca;
+        background: #fff2f3;
+        color: #a22235;
+    }
+    .field-picture > .picture-hint.is-error::before {
+        background: #a22235;
     }
 </style>

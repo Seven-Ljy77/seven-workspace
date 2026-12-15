@@ -180,7 +180,9 @@
             <p>杂谈标题：{{ data.title }}</p>
         </div>
 
-        <ul class="link-list">
+        <p class="page-state" v-if="data.links.length == 0">杂谈中不含有图片链接</p>
+
+        <ul class="link-list" v-else>
             <li v-for="(link , index) in data.links" class="link-item">
                 <p class="link-text">![{{ link.alt }}]({{ link.link }})</p>
                 

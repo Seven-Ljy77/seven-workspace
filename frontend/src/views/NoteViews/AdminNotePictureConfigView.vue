@@ -179,8 +179,10 @@
             <p>笔记编号：{{ data.id }}</p>
             <p>笔记标题：{{ data.title }}</p>
         </div>
+        
+        <p class="page-state" v-if="data.links.length == 0">笔记中不含有图片链接</p>
 
-        <ul class="link-list">
+        <ul class="link-list" v-else>
             <li v-for="(link , index) in data.links" class="link-item">
                 <p class="link-text">![{{ link.alt }}]({{ link.link }})</p>
                 
