@@ -4,6 +4,7 @@ services:
 
   backend:
     image: seven-workspace-backend:dev
+    restart: unless-stopped
     build:
       context: ../backend
     env_file:
@@ -13,6 +14,7 @@ services:
 
   db:
     image: postgres:17
+    restart: unless-stopped
     env_file:
       - ./.env.db
     volumes:
@@ -20,6 +22,7 @@ services:
   
   caddy:
     image: seven-workspace-caddy:dev
+    restart: unless-stopped
     build:
       context: ../frontend
     ports:
