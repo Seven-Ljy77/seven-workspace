@@ -57,6 +57,7 @@ jobs:
     needs: [ backend-test , frontend-build ]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
         group: deploy-production
         cancel-in-progress: false
