@@ -3,7 +3,7 @@ name: seven-workspace
 services:
 
   backend:
-    image: seven-workspace-backend:dev
+    image: seven-workspace-backend:prod
     restart: unless-stopped
     build:
       context: ../backend
@@ -21,7 +21,7 @@ services:
       - pgdata:/var/lib/postgresql/data
   
   caddy:
-    image: seven-workspace-caddy:dev
+    image: seven-workspace-caddy:prod
     restart: unless-stopped
     build:
       context: ../frontend
@@ -35,7 +35,6 @@ services:
       - caddy_config:/config
     networks:
       - default
-      - desktop-pet
       - to-do-list-multi-platform
       - ds-harness-remote
 
@@ -46,9 +45,6 @@ volumes:
   caddy_config:
 
 networks:
-  desktop-pet:
-    external: true
-    name: desktop-pet_default
   to-do-list-multi-platform:
     external: true
     name: to-do-list-multi-platform_default
