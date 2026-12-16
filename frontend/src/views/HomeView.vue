@@ -1,6 +1,49 @@
 <script setup lang="ts">
     import { RouterLink } from 'vue-router';
     import WaveSurface from '../components/WaveSurface.vue';
+    import { onMounted , ref } from 'vue';
+    import { type PublicProject } from '../types/project.ts';
+    import { type PublicNote } from '../types/note.ts';
+    import { type PublicEssay } from '../types/essay.ts';
+    import { showToast } from '../utils/toastTrigger.ts';
+    import { request } from '../api/api.ts';
+
+    const projects = ref<PublicProject[]>([])
+    const notes = ref<PublicNote[]>([])
+    const essays = ref<PublicEssay[]>([])
+    const loading = ref<boolean>(false)
+    const err = ref<string>("")
+    onMounted(async() => {
+        await loadEverything()
+    })
+
+    async function loadEverything() {
+        try {
+            loading.value = true
+            err.value = ""
+
+            projects.value = await request<PublicProject[]>("/api/project/public")
+            notes.value = await request<PublicNote[]>("/api/note")
+            essays.value = await request<PublicEssay[]>("/api/essay")
+
+            projects.value = projects.value.sort((a : PublicProject , b : PublicProject) => {
+                return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+            }).slice(0 , 3)
+            notes.value = notes.value.sort((a : PublicNote , b : PublicNote) => {
+                return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+            }).slice(0 , 3)
+            essays.value = essays.value.sort((a : PublicEssay , b : PublicEssay) => {
+                return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+            }).slice(0 , 3)
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "未知错误"
+            console.log(msg)
+            showToast(msg , true)
+            err.value = msg
+        } finally {
+            loading.value = false
+        }
+    }
 </script>
 
 <template>
@@ -36,6 +79,64 @@
             <span>个人作品与最新开发进展</span>
         </RouterLink>
     </nav>
+
+
+    <div class="recent">
+        <p class="recent-title">最近更新</p>
+
+        <p class="recent-state" v-if="loading">加载中</p>
+        <p class="recent-state" v-else-if="err != ''">{{ err }}</p>
+        <div class="recent-columns" v-else>
+            <div class="recent-column">
+                <p class="recent-name">杂谈</p>
+                <p class="recent-state" v-if="essays.length == 0">暂无杂谈</p>
+                <div class="recent-body" v-else>
+                    <ul>
+                        <li v-for="essay in essays">
+                            <RouterLink :to="`/essays/${essay.id}`">
+                                <p class="recent-item-title">{{ essay.title }}</p>
+                                <p class="recent-date">{{ (new Date(essay.updated_at)).toLocaleDateString('sv-SE') }}</p>
+                            </RouterLink>
+                        </li>
+                    </ul>
+
+                    <RouterLink class="recent-more" to="/essays">查看全部 →</RouterLink>
+                </div>
+            </div>
+            
+            <div class="recent-column">
+                <p class="recent-name">笔记</p>
+                <p class="recent-state" v-if="notes.length == 0">暂无笔记</p>
+                <div class="recent-body" v-else>
+                    <ul>
+                        <li v-for="note in notes">
+                            <RouterLink :to="`/notes/${note.id}`">
+                                <p class="recent-item-title">{{ note.title }}</p>
+                                <p class="recent-date">{{ (new Date(note.updated_at)).toLocaleDateString('sv-SE') }}</p>
+                            </RouterLink>
+                        </li>
+                    </ul>
+                    <RouterLink class="recent-more" to="/notes">查看全部 →</RouterLink>
+                </div>
+            </div>
+            
+            <div class="recent-column">
+                <p class="recent-name">项目</p>
+                <p class="recent-state" v-if="projects.length == 0">暂无项目</p>
+                <div class="recent-body" v-else>
+                    <ul>
+                        <li v-for="project in projects">
+                            <RouterLink :to="`/projects/${project.id}`">
+                                <p class="recent-item-title">{{ project.title }}</p>
+                                <p class="recent-date">{{ (new Date(project.updated_at)).toLocaleDateString('sv-SE') }}</p>
+                            </RouterLink>
+                        </li>
+                    </ul>
+                    <RouterLink class="recent-more" to="/projects">查看全部 →</RouterLink>
+                </div>
+            </div>
+        </div>
+    </div>
 </template>
 
 <style lang="css" scoped>
@@ -143,6 +244,106 @@
         border-color: #487cbb;
         box-shadow: 0 8px 32px #2064ed1a;
     }
+    .recent {
+        margin-top: 2.5rem;
+    }
+    .recent p {
+        margin: 0;
+    }
+    .recent .recent-title {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1.1rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+    .recent-title::before {
+        content: '';
+        width: 4px;
+        height: 1.3rem;
+        border-radius: 2px;
+        background: var(--accent);
+    }
+    .recent-columns {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.35rem;
+    }
+    .recent-column,
+    .recent > .recent-state {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--home-card);
+        box-shadow: var(--shadow);
+    }
+    .recent > .recent-state {
+        padding: 2rem;
+        text-align: center;
+        color: var(--muted);
+    }
+    .recent-column {
+        display: flex;
+        flex-direction: column;
+        padding: 1.25rem 1.25rem 1rem;
+    }
+    .recent .recent-name {
+        padding-bottom: .7rem;
+        border-bottom: 1px solid var(--line);
+        color: var(--accent);
+        font-weight: 700;
+    }
+    .recent-column > .recent-state {
+        padding: 1.25rem 0;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+    .recent-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+    .recent-body ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .recent-body li + li {
+        border-top: 1px dashed var(--line);
+    }
+    .recent-body li a {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .8rem 0;
+    }
+    .recent .recent-item-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .recent .recent-date {
+        flex: none;
+        color: var(--muted);
+        font: .8rem Consolas, monospace;
+    }
+    .recent-body li a:hover .recent-item-title,
+    .recent-more:hover {
+        color: var(--accent);
+    }
+    .recent-more {
+        align-self: flex-end;
+        margin-top: auto;
+        padding-top: .75rem;
+        color: var(--muted);
+        font-size: .875rem;
+    }
+    .recent a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
     @media (prefers-reduced-motion: no-preference) {
         .intro { animation: enter .45s ease-out; }
         nav a:hover { transform: translateY(-3px); }
@@ -157,6 +358,7 @@
         h1 { font-size: clamp(2.7rem, 12vw, 4rem); }
         .bio { font-size: clamp(.82rem, 3.6vw, 1rem); margin-bottom: 1.4rem; }
         nav { grid-template-columns: 1fr; gap: .9rem; }
+        .recent-columns { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
         nav a { display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; }
         svg { grid-row: span 2; align-self: center; }
         strong { margin: 0; font-size: 1.15rem; }
