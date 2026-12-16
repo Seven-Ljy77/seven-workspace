@@ -18,23 +18,28 @@ let routes = [
     },
     {
         path : "/register",
-        component : RegisterView
+        component : RegisterView,
+        meta : { title : "注册" }
     },
     {
         path : "/login",
-        component : LoginView
+        component : LoginView,
+        meta : { title : "登录" }
     },
     {
         path : "/admin/users",
-        component : AdminUserManageView
+        component : AdminUserManageView,
+        meta : { title : "用户管理" }
     },
     {
         path: '/:pathMatch(.*)*',
-        component : NotFoundView
+        component : NotFoundView,
+        meta : { title : "404" }
     },
     {
         path : "/admin",
-        component : AdminHomeView
+        component : AdminHomeView,
+        meta : { title : "后台管理" }
     }
 ]
 
@@ -45,6 +50,11 @@ routes = routes.concat(essay_routes)
 const router = createRouter({
     history : createWebHistory(),
     routes : routes
+})
+
+router.afterEach((to) => {
+    const title = to.meta.title as string | undefined
+    document.title = title ? `${title} · Seven's Workspace` : "Seven's Workspace"
 })
 
 export default router

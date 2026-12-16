@@ -19,6 +19,14 @@
         { immediate : true }
     )
 
+    watch(
+        () => essay.value?.title,
+        (title) => {
+            if (title)
+                document.title = `${title} · Seven's Workspace`
+        }
+    )
+
     async function loadEssay() {
         essay.value = null
         try {
@@ -121,4 +129,4 @@
         padding-top: 1.5rem;
         border-top: 1px solid var(--line);
     }
-</style>
+</style>

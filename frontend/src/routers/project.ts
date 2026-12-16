@@ -8,27 +8,33 @@ import TechTagManageView from "../views/ProjectViews/TechTagManageView.vue";
 const routes = [
     {
         path : "/projects",
-        component : ProjectListView
+        component : ProjectListView,
+        meta : { title : "项目" }
     },
     {
         path : "/projects/:id" ,
-        component : ProjectDetailView
+        component : ProjectDetailView,
+        meta : { title : "项目" }
     },
     {
         path : "/admin/projects",
-        component : AdminProjectListView
+        component : AdminProjectListView,
+        meta : { title : "项目管理" }
     },
     {
         path : "/admin/projects/new",
-        component : AdminProjectCreateView
+        component : AdminProjectCreateView,
+        meta : { title : "新建项目" }
     },
     {
         path : "/admin/projects/:id",
-        component : AdminProjectEditView
+        component : AdminProjectEditView,
+        meta : { title : "编辑项目" }
     },
     {
         path : "/admin/techtags",
-        component : TechTagManageView
+        component : TechTagManageView,
+        meta : { title : "标签管理" }
     },
 ]
 

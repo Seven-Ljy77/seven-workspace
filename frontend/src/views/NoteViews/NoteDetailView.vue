@@ -19,6 +19,14 @@
         { immediate : true }
     )
 
+    watch(
+        () => note.value?.title,
+        (title) => {
+            if (title)
+                document.title = `${title} · Seven's Workspace`
+        }
+    )
+
     async function loadNote() {
         note.value = null
         try {

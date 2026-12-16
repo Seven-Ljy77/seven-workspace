@@ -8,27 +8,33 @@ import AdminNoteCreateView from "../views/NoteViews/AdminNoteCreateView.vue";
 const routes = [
     {
         path : "/notes",
-        component : NoteListView
+        component : NoteListView,
+        meta : { title : "笔记" }
     },
     {
         path : "/notes/:id",
-        component : NoteDetailView
+        component : NoteDetailView,
+        meta : { title : "笔记" }
     },
     {
         path : "/admin/notes",
-        component : AdminNoteListView
+        component : AdminNoteListView,
+        meta : { title : "笔记管理" }
     },
     {
         path : "/admin/notes/:id",
-        component : AdminNoteEditView
+        component : AdminNoteEditView,
+        meta : { title : "编辑笔记" }
     },
     {
         path : "/admin/notes/:id/picture",
-        component : AdminNotePictureConfigView
+        component : AdminNotePictureConfigView,
+        meta : { title : "笔记图片" }
     },
     {
         path : "/admin/notes/new",
-        component : AdminNoteCreateView
+        component : AdminNoteCreateView,
+        meta : { title : "新建笔记" }
     }
 ]
 

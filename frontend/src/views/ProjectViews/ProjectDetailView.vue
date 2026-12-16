@@ -20,6 +20,14 @@
         { immediate: true }
     )
 
+    watch(
+        () => project.value?.title,
+        (title) => {
+            if (title)
+                document.title = `${title} · Seven's Workspace`
+        }
+    )
+
     async function loadProject() {
         project.value = null
         try {
