@@ -52,3 +52,24 @@ jobs:
             node-version: 24
       - run: npm ci
       - run: npm run build
+
+  deploy:
+    needs: [ backend-test , frontend-build ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+        group: deploy-production
+        cancel-in-progress: false
+    steps:
+      - name: 写入 SSH 密钥
+        env:
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: 部署
+        run: ssh -i ~/.ssh/deploy_key root@${{ secrets.SSH_HOST }}
