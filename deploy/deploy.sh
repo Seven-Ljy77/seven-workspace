@@ -11,6 +11,7 @@ main() {
 
     docker compose up -d --build
     docker compose exec -T backend alembic upgrade head
+    docker compose restart caddy
 }
 
 main "$@"
