@@ -25,29 +25,6 @@ todo.seven-ljy.com {
     }
 }
 
-api.desktop-pet.cn {
-    encode zstd gzip
-
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "no-referrer"
-        -Server
-    }
-
-    reverse_proxy api:8000 {
-        health_uri /health
-        health_interval 30s
-        health_timeout 5s
-    }
-
-    log {
-        output stdout
-        format console
-    }
-}
-
 dsh.seven-ljy.com {
     reverse_proxy ds-harness-remote-server-1:8080
 
