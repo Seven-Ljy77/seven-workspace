@@ -8,6 +8,7 @@ from app.database import engine , SessionLocal
 from app.models.auth_models import User
 from app.models.project_models import TechTag , Project
 from app.models.note_models import Note
+from app.models.essay_models import Essay
 from app.security import hash_password
 
 inspector = inspect(engine)
@@ -110,6 +111,16 @@ def seed() :
                 is_public = note["is_public"]
             )
             db.add(note)
+
+    essays = data["essays"]
+    with SessionLocal.begin() as db :
+        for essay in essays :
+            essay = Essay(
+                title = essay["title"],
+                content = essay["content"],
+                is_public = essay["is_public"]
+            )
+            db.add(essay)
     
     print("导入种子数据成功 !")
 

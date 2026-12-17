@@ -24,6 +24,11 @@
             "username": "admin",
             "password": "111",
             "is_admin": true
+        },
+        {
+            "username": "user",
+            "password": "111",
+            "is_admin": false
         }
     ],
     "projects": [
@@ -36,6 +41,16 @@
             "is_completed" : false,
             "progress_note" : null,
             "is_public" : true
+        },
+        {
+            "title" : "Astra",
+            "summary" : "操作系统课程作业项目",
+            "description" : null,
+            "source_url" : null,
+            "demo_url" : null,
+            "is_completed" : false,
+            "progress_note" : null,
+            "is_public" : false
         }
     ],
     "project_techtags": [
@@ -50,6 +65,14 @@
         {
             "project_id" : 1,
             "techtag_id" : 3
+        },
+        {
+            "project_id" : 2,
+            "techtag_id" : 1
+        },
+        {
+            "project_id" : 2,
+            "techtag_id" : 2
         }
     ],
     "notes" : [
@@ -61,7 +84,19 @@
         {
             "title" : "Vue_Learning",
             "content" : "# Vue Learning",
+            "is_public" : false
+        }
+    ],
+    "essays" : [
+        {
+            "title" : "第一篇杂谈",
+            "content" : "# 第一篇杂谈",
             "is_public" : true
+        },
+        {
+            "title" : "未公开的杂谈",
+            "content" : "# 未公开的杂谈",
+            "is_public" : false
         }
     ]
 }
