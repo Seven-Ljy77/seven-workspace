@@ -3,7 +3,7 @@
 """
 
 from fastapi import HTTPException , UploadFile , status
-from PIL import Image , UnidentifiedImageError
+from PIL import Image , UnidentifiedImageError , ImageOps
 from pathlib import Path
 import shutil
 
@@ -122,3 +122,73 @@ def save_picture(target_path : Path , picture : UploadFile) -> None :
             output.close()
             target_path.unlink(missing_ok=True)
             raise
+
+
+def save_clean_picture(target_path : Path , picture : UploadFile , ext : str) -> None :
+
+    """
+    转正图片方向，去掉 EXIF 后保存到 target_path
+    ext 是 check_image_format 返回的后缀，如 ".jpg"
+    """
+
+    formats = {".jpg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
+    image_format = formats[ext]
+
+    picture.file.seek(0)
+    try:
+        with Image.open(picture.file) as image:
+            # 按 EXIF 方向转正，返回的是一张新图，新图不带方向标记
+            image = ImageOps.exif_transpose(image)
+
+            options = {}
+            # 保留颜色配置文件，否则广色域照片颜色会略微变化；它不含位置信息
+            icc = image.info.get("icc_profile")
+            if icc:
+                options["icc_profile"] = icc
+            if image_format in ("JPEG", "WEBP"):
+                options["quality"] = 95
+
+            # 不传 exif 参数，Pillow 就不会写入 EXIF
+            # open 失败（如文件已存在）直接抛出，不会删除已有文件；只清理本次创建的文件
+            with target_path.open("xb") as output:
+                try:
+                    image.save(output , format=image_format , **options)
+                except Exception:
+                    output.close()
+                    target_path.unlink(missing_ok=True)
+                    raise
+    finally:
+        picture.file.seek(0)
+
+
+THUMB_SIZE = (640 , 640)
+def save_thumbnail(target_path : Path , picture : UploadFile) -> None :
+
+    """
+    生成缩略图并保存为 WebP 到 target_path，target_path 的后缀应为 .webp
+    长边不超过 640 像素，保持比例，小图不会被放大
+    """
+
+    picture.file.seek(0)
+    try:
+        with Image.open(picture.file) as image:
+            image = ImageOps.exif_transpose(image)
+
+            # thumbnail 直接修改这张图，只缩小不放大，保持比例
+            image.thumbnail(THUMB_SIZE)
+
+            # WebP 只接受 RGB 和 RGBA，其他模式（灰度、调色板、CMYK）先转换
+            if image.mode not in ("RGB" , "RGBA"):
+                has_alpha = "A" in image.getbands() or "transparency" in image.info
+                image = image.convert("RGBA" if has_alpha else "RGB")
+
+            # open 失败（如文件已存在）直接抛出，不会删除已有文件；只清理本次创建的文件
+            with target_path.open("xb") as output:
+                try:
+                    image.save(output , format="WEBP" , quality=80)
+                except Exception:
+                    output.close()
+                    target_path.unlink(missing_ok=True)
+                    raise
+    finally:
+        picture.file.seek(0)
