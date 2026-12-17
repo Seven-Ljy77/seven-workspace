@@ -1,5 +1,5 @@
 from datetime import datetime , timezone
-from sqlalchemy import ForeignKey , UniqueConstraint , String , DateTime , Boolean , Text , Integer
+from sqlalchemy import ForeignKey , UniqueConstraint , String , DateTime , Boolean , Text , Integer , Index , text
 from sqlalchemy.orm import Mapped , mapped_column , relationship
 
 from app.database import Base
@@ -43,6 +43,13 @@ class Project(Base) :
         passive_deletes=True
     )
 
+    projectpics : Mapped[list["ProjectPic"]] = relationship(
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ProjectPic.is_cover.desc(), ProjectPic.id"
+    )
+
 class TechTag(Base) :
     __tablename__ = "techtags"
 
@@ -71,3 +78,20 @@ class Project_TechTag(Base) :
 
     project : Mapped[Project] = relationship(back_populates="project_techtags")
     techtag : Mapped[TechTag] = relationship(back_populates="project_techtags")
+
+class ProjectPic(Base) :
+    __tablename__ = "projectpics"
+
+    # 唯一 is_cover 字段约束
+    __table_args__ = (
+        Index("uq_projectpic_one_cover" , "project_id" , unique=True ,
+            postgresql_where=text("is_cover")),
+    )
+
+    id : Mapped[int] = mapped_column(primary_key=True)
+    path : Mapped[str] = mapped_column(String(255), nullable=False , unique=True)
+    thumb_path : Mapped[str] = mapped_column(String(255) , nullable=False , unique=True)
+    is_cover : Mapped[bool] = mapped_column(Boolean , nullable=False , unique=False , default=False)
+    project_id : Mapped[int] = mapped_column(Integer , ForeignKey("projects.id" , ondelete="CASCADE") , nullable=False)
+
+    project : Mapped[Project] = relationship(back_populates="projectpics")
