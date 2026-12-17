@@ -1,10 +1,14 @@
-from fastapi import APIRouter , Depends , HTTPException , status
-from sqlalchemy import select , text
+from fastapi import APIRouter , Depends , HTTPException , status , UploadFile , File
+from sqlalchemy import select , text , func
 from sqlalchemy.orm import Session
+from uuid import uuid4
+from pathlib import Path
+from datetime import datetime , timezone
 
 from app.database import get_db
 from app.models.auth_models import User
-from app.models.project_models import Project , TechTag , Project_TechTag
+from app.models.project_models import Project , TechTag , Project_TechTag , ProjectPic
+from app.utils.picture_utils import check_image_format , check_picture_size , save_clean_picture , save_thumbnail
 from app.schemas.project_schemas import (
     GetPublicProjectsResponseItem , 
     GetPublicDetailedProjectResponse , 
@@ -17,6 +21,9 @@ from app.schemas.project_schemas import (
     PatchTechTagRequest
 )
 from app.dependencies.auth_dependencies import require_admin
+
+pathroot = Path(__file__).resolve().parent / "../../uploads/project"
+pathroot = pathroot.resolve()
 
 router = APIRouter(
     prefix="/api/project",
@@ -398,6 +405,72 @@ def patch_techtag(
     db.commit()
 
     return
+
+@router.post(
+    "/{project_id}/picture",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def upload_project_picture(
+    project_id : int,
+    picture : UploadFile = File(...),
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    project = db.execute(
+        select(Project).where(Project.id == project_id)
+    ).scalar_one_or_none()
+
+    if project is None :
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Project Not Exists"
+        )
+
+    check_picture_size(picture)
+
+    extension = check_image_format(picture) # 后缀名
+    picture_filename = uuid4().hex + extension
+    thumbnail_filename = uuid4().hex + ".webp"
+
+    pathroot.mkdir(parents=True , exist_ok=True)
+    target_picture_path = pathroot / picture_filename
+    target_picture_path = target_picture_path.resolve()
+    target_thumbnail_path = pathroot / thumbnail_filename
+    target_thumbnail_path = target_thumbnail_path.resolve()
+
+    try:
+        save_clean_picture(target_picture_path , picture , extension)
+        save_thumbnail(target_thumbnail_path , picture)
+
+        projectpic = ProjectPic(
+            path = picture_filename,
+            thumb_path = thumbnail_filename,
+            project_id = project_id,
+            is_cover = False
+        )
+
+        result = db.execute(
+            select(ProjectPic.id).where(ProjectPic.project_id == project_id).limit(1)
+        ).scalar_one_or_none()
+
+        if result is None :
+            projectpic.is_cover = True
+
+        db.add(projectpic)
+
+        project.updated_at = datetime.now(timezone.utc)
+        db.commit()
+    except Exception:
+        try :
+            db.rollback()
+        finally :
+            target_picture_path.unlink(missing_ok=True)
+            target_thumbnail_path.unlink(missing_ok=True)
+        raise
+
+
+
+
 
 
 
