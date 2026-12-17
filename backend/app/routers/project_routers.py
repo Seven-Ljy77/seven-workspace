@@ -432,10 +432,14 @@ def upload_project_picture(
     picture_filename = uuid4().hex + extension
     thumbnail_filename = uuid4().hex + ".webp"
 
-    pathroot.mkdir(parents=True , exist_ok=True)
-    target_picture_path = pathroot / picture_filename
+    pictureroot = (pathroot / "picture").resolve()
+    thumbnailroot = (pathroot / "thumbnail").resolve()
+    pictureroot.mkdir(parents=True , exist_ok=True)
+    thumbnailroot.mkdir(parents=True , exist_ok=True)
+
+    target_picture_path = pictureroot / picture_filename
     target_picture_path = target_picture_path.resolve()
-    target_thumbnail_path = pathroot / thumbnail_filename
+    target_thumbnail_path = thumbnailroot / thumbnail_filename
     target_thumbnail_path = target_thumbnail_path.resolve()
 
     try:
