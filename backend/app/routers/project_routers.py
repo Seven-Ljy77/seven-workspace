@@ -244,8 +244,21 @@ def delete_project(
     if project is None :
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Found")
 
+    pics = db.execute(select(ProjectPic).where(ProjectPic.project_id == project_id)).scalars().all()
+    paths = []
+
+    for pic in pics :
+        paths.append((pathroot / "picture" / pic.path).resolve())
+        paths.append((pathroot / "thumbnail" / pic.thumb_path).resolve())
+
     db.delete(project)
     db.commit()
+
+    for path in paths :
+        try :
+            path.unlink(missing_ok=True)
+        except OSError :
+            pass
 
     return
 
