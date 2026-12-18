@@ -1,7 +1,36 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from PIL import Image
+from io import BytesIO
+from pathlib import Path
 
 from app.models.auth_models import User
+from app.models.project_models import ProjectPic
+
+def admin_login(client , test_engine) :
+    payload = {
+        "username" : "Alice",
+        "password" : "123"
+    }
+    response = client.post("/api/auth/register" , json=payload)
+    assert response.status_code == 204
+
+    with Session(test_engine) as db :
+        user = db.execute(
+            select(User).where(User.id == 1)
+        ).scalar_one_or_none()
+
+        assert user is not None
+
+        user.is_admin = True
+        db.commit()
+
+    response = client.post("/api/auth/login" , json=payload)
+    assert response.status_code == 200
+
+    data = response.json()
+
+    return (data["access_token"] , data["refresh_token"])
 
 def test_project_correctness(client , test_engine) :
     payload = {
@@ -156,3 +185,106 @@ def test_techtag_correctness(client , test_engine) :
     response = client.get("/api/project/techtag")
     assert response.status_code == 200
     assert response.json()[0].get("id") == 1
+
+def test_image_upload(client , test_engine , upload_path , tmp_path) : 
+    pathroot = upload_path("project")
+
+    (t , _) = admin_login(client , test_engine)
+
+    payload = {
+        "title" : "title",
+        "summary" : "summary",
+        "description" : "desc",
+        "source_url" : "source_url",
+        "demo_url" : "demo_url",
+        "is_completed" : True,
+        "is_public" : False,
+        "techtags" : []
+    }
+
+    response = client.post("/api/project" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    """
+    先测试正常上传图片
+    """
+    file_path = tmp_path / "1.jpeg"
+    file_path = file_path.resolve()
+
+    image = Image.new(
+        "RGB",
+        (100, 100),
+        color="red",
+    )
+
+    image.save(file_path, format="JPEG")
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+
+        assert response.status_code == 204
+
+        assert sum(1 for p in (pathroot / "picture").iterdir() if p.is_file()) == 1
+        assert sum(1 for p in (pathroot / "thumbnail").iterdir() if p.is_file()) == 1
+        with Session(test_engine) as db : 
+            projectpic = db.execute(
+                select(ProjectPic)
+            ).scalar_one_or_none()
+
+            assert projectpic.is_cover == True
+
+    """
+    测试上传一张带 GPS , 非正的图片上传后是否清除 exif
+    """
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    gps = exif.get_ifd(0x8825)
+    gps[1] = "N"
+    gps[2] = (30.0 , 0.0 , 0.0)
+    buf = BytesIO()
+    Image.new("RGB" , (200 , 100) , "red").save(buf , format="JPEG" , exif=exif)
+    data = buf.getvalue()
+
+    response = client.post(
+        "/api/project/1/picture",
+        headers={"Authorization": f"Bearer {t}"},
+        files={"picture": ("1.jpg", data, "image/jpeg")}
+    )
+    assert response.status_code == 204
+    with Session(test_engine) as db :
+        result = db.execute(
+            select(ProjectPic).where(ProjectPic.id == 2)
+        ).scalar_one_or_none()
+        assert result.is_cover == False
+
+        file_path = (Path(pathroot) / "picture" / result.path).resolve()
+        assert file_path.is_file()
+
+        with Image.open(file_path) as im :
+            assert im.size == (100 , 200)
+            assert not im.getexif().get_ifd(0x8825)
+
+    """
+    项目不存在 404 , 未登录 401
+    """
+    file_path = tmp_path / "1.jpeg"
+    file_path = file_path.resolve()
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/1/picture" , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 401
+
+        response = client.post("/api/project/2/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 404

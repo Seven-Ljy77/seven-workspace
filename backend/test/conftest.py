@@ -6,7 +6,7 @@ from sqlalchemy import create_engine , text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.engine import make_url
 from fastapi.testclient import TestClient
-from app.routers import note_routers , essay_routers
+from app.routers import note_routers , essay_routers , project_routers
 
 from app.database import Base , get_db
 from app.main import app
@@ -62,12 +62,13 @@ def upload_path(monkeypatch):
     """
     调用 upload_path("note") 返回 uploads/note 路径
     调用 upload_path("essay") 返回 uploads/essay 路径
+    调用 upload_path("project") 返回 uploads/project 路径
 
     每次调用时会先清空该路径
     """
     def setup(kind: str):
-        if kind != "note" and kind != "essay" :
-            raise ValueError("kind 必须是 note 或 essay")
+        if kind != "note" and kind != "essay" and kind != "project" :
+            raise ValueError("kind 必须是 note 或 essay 或 project")
 
         path = Path(__file__).resolve().parent / "uploads" / kind
         path = path.resolve()
@@ -81,6 +82,8 @@ def upload_path(monkeypatch):
             monkeypatch.setattr(note_routers, "pathroot", path)
         elif kind == "essay":
             monkeypatch.setattr(essay_routers, "pathroot", path)
+        elif kind == "project":
+            monkeypatch.setattr(project_routers, "pathroot", path)
 
         return path
 
