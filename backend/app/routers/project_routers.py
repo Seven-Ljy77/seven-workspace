@@ -20,7 +20,8 @@ from app.schemas.project_schemas import (
     GetPrivateDetailedProjectResponse ,
     CreateTechTagRequest , 
     GetTechTagsResponseItem ,
-    PatchTechTagRequest
+    PatchTechTagRequest , 
+    ProjectPictureItem
 )
 from app.dependencies.auth_dependencies import require_admin , get_current_user
 
@@ -91,9 +92,10 @@ def get_public_detailed_project(
         progress_note = project.progress_note,
         created_at = project.created_at,
         updated_at = project.updated_at,
-        project_techtags = techtags
+        project_techtags = techtags,
+        pictures = [ProjectPictureItem(id=pic.id , is_cover=pic.is_cover) for pic in project.projectpics]
     )
-
+    
     return detailedprojectitem
 
 @router.post(
@@ -326,7 +328,8 @@ def get_private_detailed_project(
         created_at = project.created_at,
         updated_at = project.updated_at,
         project_techtags = techtags,
-        is_public = project.is_public
+        is_public = project.is_public,
+        pictures = [ProjectPictureItem(id=pic.id , is_cover=pic.is_cover) for pic in project.projectpics]
     )
 
     return detailedprojectitem

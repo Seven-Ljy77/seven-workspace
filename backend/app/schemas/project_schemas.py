@@ -1,6 +1,10 @@
 from datetime import datetime
 from pydantic import BaseModel , ConfigDict
 
+class ProjectPictureItem(BaseModel) :
+    id : int
+    is_cover : bool
+
 class GetPublicProjectsResponseItem(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
 
@@ -26,6 +30,7 @@ class GetPublicDetailedProjectResponse(BaseModel) :
     created_at : datetime
     updated_at : datetime
     project_techtags : list[str]
+    pictures : list[ProjectPictureItem]
 
 class CreateProjectRequest(BaseModel) :
     model_config = ConfigDict(from_attributes=True)
