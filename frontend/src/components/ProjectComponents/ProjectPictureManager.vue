@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { type PrivateDetailedProject } from '../../types/project';
-    import { onMounted, ref, useTemplateRef } from 'vue';
+    import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
     import { request, server_url } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
 
@@ -13,9 +13,11 @@
     const err = ref<string>("")
     async function loadProject() {
         try {
+            releaseBlob()
             err.value = ""
             loading.value = true
             project.value = await request<PrivateDetailedProject>(`/api/project/private/${props.project_id}` , {} , true)
+            await loadthumbURLs()
         } catch (error) {
             let msg : string;
             if (error instanceof Error)
@@ -126,6 +128,47 @@
         deletePictureDialog.value?.close()
     }
 
+    // ================== Blob 逻辑 =========================
+
+    // picture_id => url 的映射
+    const thumbURLs = ref<Record<number, string>>({})
+    // 使用的 blobs url
+    let BlobURLs : string[] = []
+
+    async function loadthumbURLs() {
+        if (!project.value)
+            return
+
+        for (const picture of project.value.pictures) {
+            if (project.value.is_public)
+                thumbURLs.value[picture.id] = `${server_url}/api/project/${project.value.id}/picture/${picture.id}/thumbnail`
+            else {
+                try {
+                    const blob = await request<Blob>(
+                        `/api/project/${project.value.id}/picture/${picture.id}/thumbnail` ,
+                        {} ,
+                        true ,
+                        "blob"
+                    )
+                    const blobUrl = URL.createObjectURL(blob)
+                    BlobURLs.push(blobUrl)
+                    thumbURLs.value[picture.id] = blobUrl
+                } catch (error) {}
+            }
+        }
+    }
+
+    function releaseBlob() {
+        for (const blobUrl of BlobURLs)
+            URL.revokeObjectURL(blobUrl)
+
+        BlobURLs = []
+    }
+    
+    onUnmounted(() => {
+        releaseBlob()
+    })
+
 </script>
 
 <template>
@@ -150,7 +193,7 @@
         <div>
             <div v-for="picture in project.pictures">
                 <img
-                    :src="`${server_url}/api/project/${project.id}/picture/${picture.id}/thumbnail`"
+                    :src="thumbURLs[picture.id]"
                 />
                 <div>
                     <button
