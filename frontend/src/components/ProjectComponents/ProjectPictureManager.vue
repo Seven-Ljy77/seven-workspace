@@ -1,15 +1,43 @@
 <script setup lang="ts">
-    import { type PrivateDetailedProject , type ProjectPicture } from '../../types/project';
-    import { ref, useTemplateRef } from 'vue';
+    import { type PrivateDetailedProject } from '../../types/project';
+    import { onMounted, ref, useTemplateRef } from 'vue';
     import { request, server_url } from '../../api/api';
     import { showToast } from '../../utils/toastTrigger';
 
     const props = defineProps<{
-        project : PrivateDetailedProject
+        project_id : number
     }>()
+
+    const project = ref<PrivateDetailedProject | null>(null)
+    const loading = ref<boolean>(false)
+    const err = ref<string>("")
+    async function loadProject() {
+        try {
+            err.value = ""
+            loading.value = true
+            project.value = await request<PrivateDetailedProject>(`/api/project/private/${props.project_id}` , {} , true)
+        } catch (error) {
+            let msg : string;
+            if (error instanceof Error)
+                msg = error.message
+            else
+                msg = "未知错误"
+
+            console.log(msg)
+            err.value = msg
+            showToast(msg , true)
+        } finally {
+            loading.value = false
+        }
+    }
+
+    onMounted(() => {loadProject()})
 
     const uploading = ref<boolean>(false)
     async function uploadPicture(event: Event) {
+        if (!project.value)
+            return
+
         const input = event.target as HTMLInputElement
         const file = input.files?.[0]
         if (!file || uploading.value)
@@ -23,7 +51,7 @@
             formData.append("picture", file)
 
             await request<null>(
-                `/api/project/${props.project.id}/picture`,
+                `/api/project/${project.value.id}/picture`,
                 {
                     method: "POST",
                     body: formData
@@ -32,6 +60,7 @@
             )
 
             showToast("上传成功！" , false)
+            await loadProject()
         } catch (error) {
             const msg = error instanceof Error ? error.message : "上传失败"
             console.log(msg)
@@ -44,20 +73,16 @@
 
     const setCoverLoading = ref<boolean>(false)
     async function setCover(picture_id : number) {
+        if (!project.value)
+            return
+
         try {
             setCoverLoading.value = true;
-            await request<null>(`/api/project/${props.project.id}/picture/${picture_id}/cover` , {
+            await request<null>(`/api/project/${project.value.id}/picture/${picture_id}/cover` , {
                 method : "PATCH",
             } , true)
             showToast("设置成功" , false)
-            props.project.pictures.sort((a : ProjectPicture , b : ProjectPicture) => {
-                if (a.id == picture_id)
-                    return -1
-                if (b.id == picture_id)
-                    return 1
-
-                return 0
-            })
+            await loadProject()
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
             console.log(msg)
@@ -72,13 +97,16 @@
     const deletePictureDialog = useTemplateRef<HTMLDialogElement>("deletePictureDialog")
 
     async function deletePicture(picture_id : number) {
+        if (!project.value)
+            return
+
         try {
             deletePictureLoading.value = true
-            await request<null>(`/api/project/${props.project.id}/picture/${picture_id}` , {
+            await request<null>(`/api/project/${project.value.id}/picture/${picture_id}` , {
                 method : "DELETE"
             } , true)
             showToast("删除成功" , false)
-            props.project.pictures = props.project.pictures.filter((x) => {return x.id != picture_id})
+            await loadProject()
             deletePictureDialog.value?.close()
         } catch (error) {
             const msg = error instanceof Error ? error.message : "未知错误"
@@ -101,7 +129,9 @@
 </script>
 
 <template>
-    <div>
+    <p v-if="loading">加载中</p>
+    <p v-else-if="err != ''">{{ err }}</p>
+    <div v-else-if="project">
         <p>项目图片</p>
         <p>支持 JPEG、PNG、WebP，单张不超过 10 MB</p>
 
@@ -118,15 +148,15 @@
         </label>
 
         <div>
-            <div v-for="picture in props.project.pictures">
+            <div v-for="picture in project.pictures">
                 <img
-                    :src="`${server_url}/api/project/${props.project.id}/picture/${picture.id}/thumbnail`"
+                    :src="`${server_url}/api/project/${project.id}/picture/${picture.id}/thumbnail`"
                 />
                 <div>
                     <button
                         type="button"
                         @click="setCover(picture.id)"
-                        :disabled="setCoverLoading"
+                        :disabled="setCoverLoading || picture.is_cover"
                     >设为封面</button>
                     <button
                         type="button"

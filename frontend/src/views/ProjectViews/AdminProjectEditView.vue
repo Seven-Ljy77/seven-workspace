@@ -175,7 +175,7 @@
             <button type="submit">保存修改</button>
         </form>
 
-        <ProjectPictureManager :project="project"/>
+        <ProjectPictureManager :project_id="project.id"/>
     </div>
 </template>
 
