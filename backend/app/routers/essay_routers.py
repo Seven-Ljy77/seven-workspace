@@ -1,3 +1,4 @@
+from datetime import datetime , timezone
 from uuid import uuid4
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -405,6 +406,7 @@ def delete_configured_picture(
     pic_path = pic_path.resolve()
 
     db.delete(pic)
+    essay.updated_at = datetime.now(timezone.utc)
     db.commit()
 
     try :
