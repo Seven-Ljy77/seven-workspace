@@ -467,3 +467,118 @@ def test_set_cover(client , test_engine , upload_path , tmp_path) :
         "Authorization" : f"Bearer {t}"
     })
     assert response.status_code == 404
+
+def test_delete_picture(client , test_engine , upload_path , tmp_path) :
+    pathroot = upload_path("project")
+
+    (t , _) = admin_login(client , test_engine)
+
+    payload = {
+        "title" : "title",
+        "summary" : "summary",
+        "description" : "desc",
+        "source_url" : "source_url",
+        "demo_url" : "demo_url",
+        "is_completed" : True,
+        "is_public" : False,
+        "techtags" : []
+    }
+
+    response = client.post("/api/project" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    file_path = tmp_path / "1.jpeg"
+    file_path = file_path.resolve()
+
+    image = Image.new(
+        "RGB",
+        (100, 100),
+        color="red",
+    )
+
+    image.save(file_path, format="JPEG")
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+
+    with Session(test_engine) as db :
+        pic = db.execute(select(ProjectPic).where(ProjectPic.id == 1)).scalar_one_or_none()
+        assert pic.is_cover == True
+        pic = db.execute(select(ProjectPic).where(ProjectPic.id == 2)).scalar_one_or_none()
+        assert pic.is_cover == False
+
+    payload = {
+        "title" : "title2",
+        "summary" : "summary2",
+        "description" : "desc2",
+        "source_url" : "source_url2",
+        "demo_url" : "demo_url2",
+        "is_completed" : True,
+        "is_public" : False,
+        "techtags" : []
+    }
+
+    response = client.post("/api/project" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/2/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+
+    response = client.delete("/api/project/1/picture/2")
+    assert response.status_code == 401
+    response = client.delete("/api/project/99/picture/1" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 404
+
+    response = client.delete("/api/project/1/picture/2" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+    with Session(test_engine) as db :
+        result = db.execute(select(ProjectPic).where(ProjectPic.project_id == 1)).scalar_one_or_none()
+        assert result.is_cover == True
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+
+    response = client.delete("/api/project/1/picture/1" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    with Session(test_engine) as db :
+        result = db.execute(select(ProjectPic).where(ProjectPic.project_id == 1)).scalar_one_or_none()
+        assert result.is_cover == True
+
+    response = client.delete("/api/project/1/picture/4" , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+    assert sum(1 for p in (pathroot / "picture").iterdir() if p.is_file()) == 1
+    assert sum(1 for p in (pathroot / "thumbnail").iterdir() if p.is_file()) == 1
