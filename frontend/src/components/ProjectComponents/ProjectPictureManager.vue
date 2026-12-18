@@ -192,9 +192,8 @@
 
         <div class="picture-grid">
             <div class="picture-item" v-for="picture in project.pictures">
-                <img
-                    :src="thumbURLs[picture.id]"
-                />
+                <img :src="thumbURLs[picture.id]" />
+                <span class="cover-badge" v-if="picture.is_cover">封面</span>
                 <div class="picture-actions">
                     <button
                         type="button"
@@ -357,5 +356,18 @@
     }
     .dialog-actions {
         justify-content: flex-end;
+    }
+    .picture-item {
+        position: relative;   /* 让标记相对图片卡片定位 */
+    }
+    .cover-badge {
+        position: absolute;
+        top: .4rem;
+        left: .4rem;
+        padding: .05rem .55rem;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        font-size: .75rem;
     }
 </style>
