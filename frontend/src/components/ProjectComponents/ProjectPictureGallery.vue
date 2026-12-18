@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { server_url } from '../../api/api';
     import { type PublicDetailedProject } from '../../types/project';
-    import { ref } from 'vue';
+    import { ref, useTemplateRef } from 'vue';
 
     const props = defineProps<{
         project : PublicDetailedProject
@@ -9,6 +9,13 @@
 
     const current_picture_index = ref<number>(0)
 
+
+    const lightbox = useTemplateRef<HTMLDialogElement>("lightbox")
+
+    function step(d : number) {
+        const n = props.project.pictures.length
+        current_picture_index.value = (current_picture_index.value + d + n) % n
+    }
 </script>
 
 <template>
@@ -18,6 +25,7 @@
                 class="stage-image"
                 :src="`${server_url}/api/project/${project.id}/picture/${project.pictures[current_picture_index].id}`"
                 :alt="`${project.title} 图片 ${current_picture_index + 1}`"
+                @click="lightbox?.showModal()"
             >
 
             <template v-if="project.pictures.length > 1">
@@ -25,13 +33,13 @@
                     class="arrow prev"
                     type="button"
                     aria-label="上一张"
-                    @click="current_picture_index == 0 ? current_picture_index = project.pictures.length - 1 : current_picture_index -= 1"
+                    @click="step(-1)"
                 >{{ '<' }}</button>
                 <button
                     class="arrow next"
                     type="button"
                     aria-label="下一张"
-                    @click="current_picture_index == project.pictures.length - 1 ? current_picture_index = 0 : current_picture_index += 1"
+                    @click="step(1)"
                 >{{ '>' }}</button>
                 <span class="position">{{ current_picture_index + 1 }} / {{ project.pictures.length }}</span>
             </template>
@@ -52,7 +60,25 @@
                 >
             </button>
         </div>
-    </div>
+
+        <dialog
+            class="lightbox"
+            ref="lightbox"
+            @click.self="lightbox?.close()"
+            @keydown.left="step(-1)"
+            @keydown.right="step(1)"
+        >
+            <img
+                :src="`${server_url}/api/project/${project.id}/picture/${project.pictures[current_picture_index].id}`"
+                :alt="`${project.title} 图片 ${current_picture_index + 1}`"
+            >
+            <button class="close" type="button" aria-label="关闭" @click="lightbox?.close()">✕</button>
+            <template v-if="project.pictures.length > 1">
+                <button class="arrow prev" type="button" aria-label="上一张" @click="step(-1)">&lt;</button>
+                <button class="arrow next" type="button" aria-label="下一张" @click="step(1)">&gt;</button>
+            </template>
+        </dialog>
+    </div>    
 </template>
 
 <style lang="css" scoped>
@@ -151,4 +177,40 @@
         outline: 2px solid var(--accent);
         outline-offset: -2px;
     }
+
+    .stage-image { cursor: zoom-in; }
+
+    /* 铺满屏幕 ; 只在打开时设置 display , 否则关闭状态也会显示 */
+    .lightbox {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        padding: 2rem;
+        border: 0;
+        background: #000d;
+        box-sizing: border-box;
+    }
+    .lightbox[open] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .lightbox img {
+        max-width: 100%;
+        max-height: 100%;
+    }
+    .close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 0;
+        border-radius: 8px;
+        background: #fff2;
+        color: #fff;
+        cursor: pointer;
+    }
+    .lightbox .arrow { opacity: 1; }
 </style>
