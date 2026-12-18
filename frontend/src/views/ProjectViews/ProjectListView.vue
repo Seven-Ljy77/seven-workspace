@@ -348,4 +348,13 @@
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
+    .project {
+        position: relative;   /* 并到现有的 .project 规则里 */
+        cursor: pointer;
+    }
+    .project h2 a::before {
+        content: '';
+        position: absolute;
+        inset: 0;             /* 铺满整张卡片 */
+    }
 </style>
