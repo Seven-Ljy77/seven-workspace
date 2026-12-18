@@ -105,7 +105,9 @@ def test_project_correctness(client , test_engine) :
     assert response.status_code == 200
     assert "is_public" not in response.json()
 
-def test_delete_project(client , test_engine) : 
+def test_delete_project(client , test_engine , upload_path , tmp_path) :
+    pathroot = upload_path("project")
+
     payload = {
         "username" : "Alice",
         "password" : "123"
@@ -125,7 +127,7 @@ def test_delete_project(client , test_engine) :
 
     response = client.post("/api/auth/login" , json=payload)
     assert response.status_code == 200
-    access_token = response.json()["access_token"]
+    t = response.json()["access_token"]
 
     payload_project = {
         "title" : "title",
@@ -139,15 +141,41 @@ def test_delete_project(client , test_engine) :
     }
 
     response = client.post("/api/project/" , headers={
-        "Authorization" : f"Bearer {access_token}"
+        "Authorization" : f"Bearer {t}"
     } , json=payload_project)
 
     assert response.status_code == 204
 
-    response = client.delete("/api/project/1" , headers={
-        "Authorization" : f"Bearer {access_token}"
-    })
-    assert response.status_code == 204
+    file_path = tmp_path / "1.jpeg"
+    file_path = file_path.resolve()
+
+    image = Image.new(
+        "RGB",
+        (100, 100),
+        color="red",
+    )
+
+    image.save(file_path, format="JPEG")
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+
+        assert response.status_code == 204
+
+        assert sum(1 for p in (pathroot / "picture").iterdir() if p.is_file()) == 1
+        assert sum(1 for p in (pathroot / "thumbnail").iterdir() if p.is_file()) == 1
+
+        response = client.delete("/api/project/1" , headers={
+            "Authorization" : f"Bearer {t}"
+        })
+        assert response.status_code == 204
+        
+        assert sum(1 for p in (pathroot / "picture").iterdir() if p.is_file()) == 0
+        assert sum(1 for p in (pathroot / "thumbnail").iterdir() if p.is_file()) == 0
+
 
 def test_techtag_correctness(client , test_engine) :
     payload = {
@@ -439,4 +467,3 @@ def test_set_cover(client , test_engine , upload_path , tmp_path) :
         "Authorization" : f"Bearer {t}"
     })
     assert response.status_code == 404
-    
