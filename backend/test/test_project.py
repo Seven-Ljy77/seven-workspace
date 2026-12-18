@@ -582,3 +582,152 @@ def test_delete_picture(client , test_engine , upload_path , tmp_path) :
     assert response.status_code == 204
     assert sum(1 for p in (pathroot / "picture").iterdir() if p.is_file()) == 1
     assert sum(1 for p in (pathroot / "thumbnail").iterdir() if p.is_file()) == 1
+
+def test_get_image(client , test_engine , upload_path , tmp_path) :
+    (t , _) = admin_login(client , test_engine)
+    pathroot = upload_path("project")
+
+    """
+    创建一个公开项目并添加两张图片
+    """
+    payload = {
+        "title" : "title",
+        "summary" : "summary",
+        "description" : "desc",
+        "source_url" : "source_url",
+        "demo_url" : "demo_url",
+        "is_completed" : True,
+        "is_public" : True,
+        "techtags" : []
+    }
+
+    response = client.post("/api/project" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    file_path = tmp_path / "1.jpeg"
+    file_path = file_path.resolve()
+
+    image = Image.new(
+        "RGB",
+        (1200, 800),
+        color="red",
+    )
+
+    image.save(file_path, format="JPEG")
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+        response = client.post("/api/project/1/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+
+    """
+    创建一个非公开项目并添加两张图片
+    """
+    payload = {
+        "title" : "title2",
+        "summary" : "summary2",
+        "description" : "desc2",
+        "source_url" : "source_url2",
+        "demo_url" : "demo_url2",
+        "is_completed" : True,
+        "is_public" : False,
+        "techtags" : []
+    }
+
+    response = client.post("/api/project" , json=payload , headers={
+        "Authorization" : f"Bearer {t}"
+    })
+    assert response.status_code == 204
+
+    file_path = tmp_path / "1.jpeg"
+    file_path = file_path.resolve()
+
+    image = Image.new(
+        "RGB",
+        (1200, 800),
+        color="red",
+    )
+
+    image.save(file_path, format="JPEG")
+
+    with file_path.open("rb") as file:
+        response = client.post("/api/project/2/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+        response = client.post("/api/project/2/picture" , headers={
+            "Authorization" : f"Bearer {t}"
+        } , files={
+            "picture": ("1.jpeg", file, "image/jpeg"),
+        })
+        assert response.status_code == 204
+
+    """
+    测试正常访问
+    """
+    response = client.get("/api/project/1/cover/thumbnail")
+    assert response.status_code == 200
+    response = client.get("/api/project/1/picture/1")
+    assert response.status_code == 200
+    response = client.get("/api/project/1/picture/1/thumbnail")
+    assert response.status_code == 200
+    response = client.get("/api/project/2/cover/thumbnail" , headers={"Authorization" : f"Bearer {t}"})
+    assert response.status_code == 200
+    response = client.get("/api/project/2/picture/3" , headers={"Authorization" : f"Bearer {t}"})
+    assert response.status_code == 200
+    response = client.get("/api/project/2/picture/3/thumbnail" , headers={"Authorization" : f"Bearer {t}"})
+    assert response.status_code == 200
+
+    """
+    测试原图和略缩图图片大小
+    """
+    response = client.get("/api/project/1/picture/1")
+    assert response.status_code == 200
+    with Image.open(BytesIO(response.content)) as im :
+        assert im.format == "JPEG"
+        assert im.size == (1200 , 800)
+
+    response = client.get("/api/project/1/picture/1/thumbnail")
+    assert response.status_code == 200
+    with Image.open(BytesIO(response.content)) as im :
+        assert im.format == "WEBP"
+        assert max(im.size) <= 640
+
+    """
+    未公开项目：匿名 401 , 普通用户 403
+    """
+    bob = {"username" : "Bob" , "password" : "123"}
+    assert client.post("/api/auth/register" , json=bob).status_code == 204
+    user_t = client.post("/api/auth/login" , json=bob).json()["access_token"]
+
+    for url in ("/api/project/2/cover/thumbnail" ,
+                "/api/project/2/picture/3" ,
+                "/api/project/2/picture/3/thumbnail") :
+        assert client.get(url).status_code == 401
+        r = client.get(url , headers={"Authorization" : f"Bearer {user_t}"})
+        assert r.status_code == 403
+
+    """
+    用别的项目的路径取图片 , 项目不存在
+    """
+    for url in ("/api/project/1/picture/3" , "/api/project/1/picture/3/thumbnail") :
+        r = client.get(url)
+        assert r.status_code == 404
+        assert r.json()["detail"] == "Picture Not Exists"
+
+    r = client.get("/api/project/99/cover/thumbnail")
+    assert r.status_code == 404
+    assert r.json()["detail"] == "Project Not Exists"
