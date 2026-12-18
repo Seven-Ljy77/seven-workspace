@@ -278,13 +278,13 @@ def test_image_upload(client , test_engine , upload_path , tmp_path) :
 
     with file_path.open("rb") as file:
         response = client.post("/api/project/1/picture" , files={
-            "picture": ("1.jpeg", file, "image/jpeg"),
+            "picture": ("1.jpg", data, "image/jpeg")
         })
         assert response.status_code == 401
 
         response = client.post("/api/project/2/picture" , headers={
-            "Authorization" : f"Bearer {t}"
+            "Authorization": f"Bearer {t}"
         } , files={
-            "picture": ("1.jpeg", file, "image/jpeg"),
+            "picture": ("1.jpg", data, "image/jpeg")
         })
         assert response.status_code == 404
