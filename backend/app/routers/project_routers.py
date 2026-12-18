@@ -1,4 +1,6 @@
 from fastapi import APIRouter , Depends , HTTPException , status , UploadFile , File
+from fastapi.security import HTTPAuthorizationCredentials , HTTPBearer
+from fastapi.responses import FileResponse
 from sqlalchemy import select , text , func
 from sqlalchemy.orm import Session
 from uuid import uuid4
@@ -20,7 +22,7 @@ from app.schemas.project_schemas import (
     GetTechTagsResponseItem ,
     PatchTechTagRequest
 )
-from app.dependencies.auth_dependencies import require_admin
+from app.dependencies.auth_dependencies import require_admin , get_current_user
 
 pathroot = Path(__file__).resolve().parent / "../../uploads/project"
 pathroot = pathroot.resolve()
@@ -569,6 +571,81 @@ def delete_picture(
     except OSError :
         pass
 
+@router.get(
+    "/{project_id}/cover/thumbnail"
+)
+def get_project_cover_thumbnail(
+    project_id : int,
+    credentials : HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+    db : Session = Depends(get_db)
+) :
+    _ = _get_visible_project(project_id , db , credentials)
+
+    pic = db.execute(select(ProjectPic).where(ProjectPic.project_id == project_id , ProjectPic.is_cover == True)).scalar_one_or_none()
+    if pic is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Cover Not Exists")
+
+    file_path = (pathroot / "thumbnail" / pic.thumb_path).resolve()
+    if not file_path.is_file() :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Cover Not Exists")
+
+    return FileResponse(
+        path=file_path,
+        headers={"Cache-Control": "no-store"},
+    )
+
+@router.get(
+    "/{project_id}/picture/{picture_id}"
+)
+def get_picture(
+    project_id : int,
+    picture_id : int,
+    credentials : HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+    db : Session = Depends(get_db)
+) :
+    _ = _get_visible_project(project_id , db , credentials)
+
+    pic = db.execute(select(ProjectPic).where(ProjectPic.project_id == project_id , ProjectPic.id == picture_id)).scalar_one_or_none()
+    if pic is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Picture Not Exists")
+
+    file_path = (pathroot / "picture" / pic.path).resolve()
+    if not file_path.is_file() :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Picture Not Exists")
+
+    return FileResponse(
+        path=file_path,
+        headers={"Cache-Control": "no-store"},
+    )
+
+@router.get(
+    "/{project_id}/picture/{picture_id}/thumbnail"
+)
+def get_thumbnail(
+    project_id : int,
+    picture_id : int,
+    credentials : HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
+    db : Session = Depends(get_db)
+) : 
+    _ = _get_visible_project(project_id , db , credentials)
+
+    pic = db.execute(select(ProjectPic).where(ProjectPic.project_id == project_id , ProjectPic.id == picture_id)).scalar_one_or_none()
+    if pic is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Picture Not Exists")
+
+    file_path = (pathroot / "thumbnail" / pic.thumb_path).resolve()
+    if not file_path.is_file() :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Picture Not Exists")
+
+    return FileResponse(
+        path=file_path,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+
+
+
 
 
 
@@ -580,3 +657,25 @@ def _get_project_techtags(project: Project) -> list[str]:
     for association in project.project_techtags:
         techtags.append(association.techtag.name)
     return techtags
+
+def _get_visible_project(
+    project_id : int,
+    db : Session,
+    credentials : HTTPAuthorizationCredentials | None
+) -> Project :
+    project = db.execute(select(Project).where(Project.id == project_id)).scalar_one_or_none()
+    if project is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Exists")
+
+    if not project.is_public :
+        if credentials is None :
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                headers={
+                    "WWW-Authenticate" : "Bearer"
+                },
+                detail="Authentication Required"
+            )
+        _ = require_admin(get_current_user(credentials=credentials , db=db))
+
+    return project
