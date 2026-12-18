@@ -3,10 +3,11 @@ import json
 from pathlib import Path
 import shutil
 from sqlalchemy import inspect , text
+from PIL import Image
 
 from app.database import engine , SessionLocal
 from app.models.auth_models import User
-from app.models.project_models import TechTag , Project
+from app.models.project_models import TechTag , Project , ProjectPic
 from app.models.note_models import Note
 from app.models.essay_models import Essay
 from app.security import hash_password
@@ -17,6 +18,8 @@ table_names = inspector.get_table_names(schema="public")
 if "alembic_version" in table_names :
     table_names.remove("alembic_version")
 
+pathroot = Path(__file__).resolve().parent / "../../../uploads"
+pathroot = pathroot.resolve()
 
 def truncate() :
     print("即将清空数据库，将会清空以下表：")
@@ -41,8 +44,6 @@ def truncate() :
 
 def clearUploadsFolder() :
     print("即将清空 uploads 文件夹")
-    pathroot = Path(__file__).resolve().parent / "../../../uploads"
-    pathroot = pathroot.resolve()
     if pathroot.exists():
         shutil.rmtree(pathroot)
     print("已清空 uploads 文件夹")
@@ -121,6 +122,37 @@ def seed() :
                 is_public = essay["is_public"]
             )
             db.add(essay)
+
+    projectpics = data["projectpics"]
+    (pathroot / "project" / "picture").resolve().mkdir(exist_ok=True , parents=True)
+    (pathroot / "project" / "thumbnail").resolve().mkdir(exist_ok=True , parents=True)
+    with SessionLocal.begin() as db :
+        for pic in projectpics :
+            projectpic = ProjectPic(
+                path = pic["path"],
+                thumb_path = pic["thumb_path"],
+                is_cover = pic["is_cover"],
+                project_id = pic["project_id"]
+            )
+
+            db.add(projectpic)
+
+            picture_path = pathroot / "project" / "picture" / pic["path"]
+            thumbnail_path = pathroot / "project" / "thumbnail" / pic["thumb_path"]
+
+            image = Image.new(
+                "RGB",
+                (1200, 800),
+                color="red",
+            )
+            image.save(picture_path, format="JPEG")
+
+            image = Image.new(
+                "RGB",
+                (640, 427),
+                color="red",
+            )
+            image.save(thumbnail_path, format="WEBP")
     
     print("导入种子数据成功 !")
 

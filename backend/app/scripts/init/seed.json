@@ -98,5 +98,13 @@
             "content" : "# 未公开的杂谈",
             "is_public" : false
         }
+    ],
+    "projectpics" : [
+        {
+            "path" : "a.png",
+            "thumb_path" : "a.webp",
+            "is_cover" : true,
+            "project_id" : 1
+        }
     ]
 }
