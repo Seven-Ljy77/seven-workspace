@@ -472,7 +472,42 @@ def upload_project_picture(
             target_thumbnail_path.unlink(missing_ok=True)
         raise
 
+@router.patch(
+    "/{project_id}/picture/{picture_id}/cover",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def set_cover(
+    project_id : int,
+    picture_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    project = db.execute(
+        select(Project).where(Project.id == project_id)
+    ).scalar_one_or_none()
 
+    if project is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Exists")
+
+    projectpic = db.execute(
+        select(ProjectPic).where(ProjectPic.id == picture_id , ProjectPic.project_id == project_id)
+    ).scalar_one_or_none()
+
+    if projectpic is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Picture Not Exists")
+
+    db.execute(
+        text(f"UPDATE projectpics SET is_cover = FALSE WHERE project_id = {project_id}")
+    )
+    db.execute(
+        text(f"UPDATE projectpics SET is_cover = TRUE WHERE project_id = {project_id} AND id = {picture_id}")
+    )
+
+    project.updated_at = datetime.now(timezone.utc)
+    db.commit()
+
+    return
+        
 
 
 
