@@ -521,6 +521,53 @@ def set_cover(
 
     return
         
+@router.delete(
+    "/{project_id}/picture/{picture_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_picture(
+    project_id : int,
+    picture_id : int,
+    _ : User = Depends(require_admin),
+    db : Session = Depends(get_db)
+) :
+    project = db.execute(select(Project).where(Project.id == project_id)).scalar_one_or_none()
+    if project is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Project Not Exists")
+    picture = db.execute(select(ProjectPic).where(ProjectPic.id == picture_id , ProjectPic.project_id == project_id)).scalar_one_or_none()
+    if picture is None :
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND , detail="Picture Not Exists")
+
+    picture_path = (pathroot / "picture" / picture.path).resolve()
+    thumbnail_path = (pathroot / "thumbnail" / picture.thumb_path).resolve()
+
+    if picture.is_cover :
+        min_id_pic = db.execute(
+            select(ProjectPic)
+            .where(ProjectPic.project_id == project_id , ProjectPic.id != picture_id)
+            .order_by(ProjectPic.id.asc())
+            .limit(1)
+        ).scalar_one_or_none()
+    else :
+        min_id_pic = None
+
+    project.updated_at = datetime.now(timezone.utc)
+    db.delete(picture)
+    db.flush()
+
+    if min_id_pic :
+        min_id_pic.is_cover = True
+    db.commit()
+
+    try :
+        picture_path.unlink(missing_ok=True)
+    except OSError :
+        pass
+
+    try :
+        thumbnail_path.unlink(missing_ok=True)
+    except OSError :
+        pass
 
 
 
