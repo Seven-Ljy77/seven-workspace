@@ -50,7 +50,7 @@
             "demo_url" : null,
             "is_completed" : false,
             "progress_note" : null,
-            "is_public" : false
+            "is_public" : true
         }
     ],
     "project_techtags": [
