@@ -129,7 +129,7 @@
 </script>
 
 <template>
-    <p v-if="loading">加载中</p>
+    <p v-if="loading && !project">加载中</p>
     <p v-else-if="err != ''">{{ err }}</p>
     <div v-else-if="project">
         <p>项目图片</p>
