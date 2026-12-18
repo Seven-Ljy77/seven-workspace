@@ -7,6 +7,7 @@
     import { request } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
     import { formatDateTime } from '../../utils/formatTime';
+    import ProjectPictureManager from "../../components/ProjectComponents/ProjectPictureManager.vue";
 
     const route = useRoute()
     const project = ref<PrivateDetailedProject | null>(null)
@@ -173,6 +174,8 @@
 
             <button type="submit">保存修改</button>
         </form>
+
+        <ProjectPictureManager :project="project"/>
     </div>
 </template>
 

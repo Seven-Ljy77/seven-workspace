@@ -45,7 +45,13 @@ export type PrivateDetailedProject = {
     created_at : string,
     updated_at : string,
     is_public : boolean,
-    project_techtags : string[]
+    project_techtags : string[],
+    pictures : ProjectPicture[]
+}
+
+export type ProjectPicture = {
+    id : number ,
+    is_cover : boolean
 }
 
 export type TechTag = {
