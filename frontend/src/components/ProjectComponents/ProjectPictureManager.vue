@@ -172,11 +172,11 @@
 </script>
 
 <template>
-    <p v-if="loading && !project">加载中</p>
-    <p v-else-if="err != ''">{{ err }}</p>
-    <div v-else-if="project">
-        <p>项目图片</p>
-        <p>支持 JPEG、PNG、WebP，单张不超过 10 MB</p>
+    <p class="page-state" v-if="loading && !project">加载中</p>
+    <p class="page-state page-error" v-else-if="err != ''">{{ err }}</p>
+    <div class="picture-card" v-else-if="project">
+        <h3>项目图片</h3>
+        <p class="hint">支持 JPEG、PNG、WebP，单张不超过 10 MB</p>
 
         <label class="upload-button" :class="{ disabled: uploading }">
             {{ uploading ? "上传中…" : "上传图片" }}
@@ -190,18 +190,19 @@
             >
         </label>
 
-        <div>
-            <div v-for="picture in project.pictures">
+        <div class="picture-grid">
+            <div class="picture-item" v-for="picture in project.pictures">
                 <img
                     :src="thumbURLs[picture.id]"
                 />
-                <div>
+                <div class="picture-actions">
                     <button
                         type="button"
                         @click="setCover(picture.id)"
                         :disabled="setCoverLoading || picture.is_cover"
                     >设为封面</button>
                     <button
+                        class="danger"
                         type="button"
                         @click="openDeletePictureDialog(picture.id)"
                         :disabled="deletePictureLoading"
@@ -211,9 +212,150 @@
         </div>
     </div>
 
-    <dialog ref="deletePictureDialog">
+    <dialog class="delete-dialog" ref="deletePictureDialog">
         <p>确定删除该图片吗</p>
-        <button @click="deletePicture(pictureIDToBeDeleted)" :disabled="deletePictureLoading">确认</button>
-        <button @click="closeDeletePictureDialog()">取消</button>
+        <div class="dialog-actions">
+            <button class="danger" @click="deletePicture(pictureIDToBeDeleted)" :disabled="deletePictureLoading">确认</button>
+            <button @click="closeDeletePictureDialog()">取消</button>
+        </div>
     </dialog>
 </template>
+
+<style lang="css" scoped>
+    .page-state {
+        margin: 1rem 0 0;
+        padding: 1.5rem 1.25rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .page-error {
+        border-color: var(--danger-line);
+        color: var(--danger);
+    }
+
+    .picture-card {
+        margin-top: 1rem;
+        padding: clamp(1rem, 4vw, 2rem);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+    }
+    .picture-card h3 {
+        margin: 0 0 .35rem;
+        font-size: 1.1rem;
+    }
+    .hint {
+        margin: 0 0 1rem;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    /* 上传按钮 : 原生文件框视觉上隐藏 , 但仍可用键盘聚焦 */
+    .upload-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.5rem;
+        padding: 0 1.1rem;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .upload-button:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .upload-button.disabled {
+        opacity: .62;
+        cursor: not-allowed;
+    }
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    .picture-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+        gap: .9rem;
+        margin-top: 1rem;
+    }
+    .picture-item {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--field);
+    }
+    .picture-item img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        background: var(--soft);
+    }
+    .picture-actions,
+    .dialog-actions {
+        display: flex;
+        gap: .5rem;
+    }
+    .picture-actions {
+        padding: .5rem;
+    }
+    .picture-actions button {
+        flex: 1;
+    }
+
+    .picture-actions button,
+    .dialog-actions button {
+        min-height: 2.2rem;
+        padding: .3rem .85rem;
+        border: 1px solid var(--control-line);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: .875rem;
+        cursor: pointer;
+    }
+    .picture-actions button:hover:not(:disabled),
+    .dialog-actions button:hover:not(:disabled) {
+        background: var(--hover);
+    }
+    .picture-actions button.danger,
+    .dialog-actions button.danger {
+        border-color: var(--danger-line);
+        color: var(--danger);
+    }
+    .picture-actions button:disabled,
+    .dialog-actions button:disabled {
+        opacity: .45;
+        cursor: default;
+    }
+
+    .delete-dialog {
+        width: min(90vw, 20rem);
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        color: var(--ink);
+    }
+    .delete-dialog::backdrop {
+        background: #0008;
+    }
+    .delete-dialog p {
+        margin: 0 0 1rem;
+    }
+    .dialog-actions {
+        justify-content: flex-end;
+    }
+</style>
