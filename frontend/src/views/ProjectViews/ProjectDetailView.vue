@@ -8,6 +8,7 @@
     import { RouterLink } from 'vue-router';
     import { showToast } from '../../utils/toastTrigger.ts';
     import { formatDateTime } from '../../utils/formatTime';
+    import ProjectPictureGallery from "../../components/ProjectComponents/ProjectPictureGallery.vue";
 
     const route = useRoute()
     const project = ref<PublicDetailedProject | null>(null)
@@ -57,17 +58,21 @@
     </div>
     <p class="page-state" v-if="loading">加载中</p>
     <p class="page-state page-error" v-else-if="err != ``">{{ err }}</p>
-    <div class="project-detail" v-else-if="project">
-        <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
-        <p v-if="project.summary">{{ `简介：${project.summary}` }}</p>
-        <p v-if="project.description">{{ `详细描述：${project.description}` }}</p>
-        <a class="project-link" v-if="project.source_url" v-bind:href="project.source_url">{{ `项目源码地址：${project.source_url}` }}</a>
-        <a class="project-link" v-if="project.demo_url" v-bind:href="project.demo_url">{{ `项目演示地址：${project.demo_url}` }}</a>
-        <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
-        <p v-if="project.progress_note">{{ `项目进展说明：${project.progress_note}` }}</p>
-        <p class="project-meta" v-if="project.created_at">{{ `项目创建时间：${formatDateTime(project.created_at)}` }}</p>
-        <p class="project-meta" v-if="project.updated_at">{{ `项目修改时间：${formatDateTime(project.updated_at)}` }}</p>
-        <TechTag v-bind:techtags="project.project_techtags"/>
+    <div class="detail-layout" :class="{ 'with-gallery': project.pictures.length > 0 }" v-else-if="project">
+        <ProjectPictureGallery :project="project"/>
+
+        <div class="project-detail">
+            <h2><RouterLink v-bind:to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
+            <p v-if="project.summary">{{ `简介：${project.summary}` }}</p>
+            <p v-if="project.description">{{ `详细描述：${project.description}` }}</p>
+            <a class="project-link" v-if="project.source_url" v-bind:href="project.source_url">{{ `项目源码地址：${project.source_url}` }}</a>
+            <a class="project-link" v-if="project.demo_url" v-bind:href="project.demo_url">{{ `项目演示地址：${project.demo_url}` }}</a>
+            <p class="project-status">{{ `项目状态：${project.is_completed ? "已完成" : "进行中"}` }}</p>
+            <p v-if="project.progress_note">{{ `项目进展说明：${project.progress_note}` }}</p>
+            <p class="project-meta" v-if="project.created_at">{{ `项目创建时间：${formatDateTime(project.created_at)}` }}</p>
+            <p class="project-meta" v-if="project.updated_at">{{ `项目修改时间：${formatDateTime(project.updated_at)}` }}</p>
+            <TechTag v-bind:techtags="project.project_techtags"/>
+        </div>
     </div>
 </template>
 
@@ -102,6 +107,19 @@
     .page-error {
         border-color: var(--danger-line);
         color: var(--danger);
+    }
+
+    /* 有图片时左图右信息 , 窄屏上下排列 ; 没有图片时信息卡片占满整行 */
+    .detail-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+    @media (min-width: 52rem) {
+        .detail-layout.with-gallery {
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        }
     }
 
     .project-detail {

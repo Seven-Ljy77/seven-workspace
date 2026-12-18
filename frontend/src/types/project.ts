@@ -19,7 +19,8 @@ export type PublicDetailedProject = {
     progress_note : string | null,
     created_at : string,
     updated_at : string,
-    project_techtags : string[]
+    project_techtags : string[],
+    pictures : ProjectPicture[]
 }
 
 export type PrivateProject = {
