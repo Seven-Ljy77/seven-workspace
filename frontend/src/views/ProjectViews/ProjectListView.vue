@@ -4,7 +4,7 @@
     import BackButton from "../../components/BackButton.vue";
     import { onMounted , ref , computed } from 'vue';
     import { type PublicProject } from '../../types/project';
-    import { request } from '../../api/api.ts';
+    import { request, server_url } from '../../api/api.ts';
     import { showToast } from '../../utils/toastTrigger.ts';
     import TechTag from "../../components/ProjectComponents/TechTag.vue";
     import { RouterLink } from 'vue-router';
@@ -72,6 +72,9 @@
     function handleSelect(tags : string[]) {
         selectedTechTags.value = [...tags]
     }
+
+    // 记录哪些项目的封面请求失败，需要用占位符来填充
+    const errProjectIDSet = ref<Set<number>>(new Set<number>)
 </script>
 
 <template>
@@ -106,13 +109,23 @@
 
         <div class="project-grid" v-else>
             <div v-for="project in shownList" class="project">
-                <div class="project-meta">
-                    <span aria-hidden="true">&lt;/&gt;</span>
+                <div class="project-cover">
+                    <img
+                        v-if="!errProjectIDSet.has(project.id)"
+                        :src="`${server_url}/api/project/${project.id}/cover/thumbnail`"
+                        :alt="`${project.title} 封面`"
+                        loading="lazy"
+                        decoding="async"
+                        @error="errProjectIDSet.add(project.id)"
+                    />
+                    <span v-else aria-hidden="true">&lt;/&gt;</span>
+                </div>
+                <div class="project-top">
+                    <h2><RouterLink :to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
                     <span class="project-status" :class="{ complete: project.is_completed }">
                         {{ project.is_completed ? '已完成' : '进行中' }}
                     </span>
                 </div>
-                <h2><RouterLink :to="`/projects/${project.id}`">{{ project.title }}</RouterLink></h2>
                 <p v-if="project.summary">{{ project.summary }}</p>
                 <TechTag v-bind:techtags="project.project_techtags"/>
             </div>
@@ -220,7 +233,9 @@
     }
 
     .project h2 {
-        margin: 0 0 .5rem;
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
         font-size: 1.2rem;
         line-height: 1.4;
     }
@@ -239,15 +254,38 @@
         margin: .4rem 0;
         color: var(--muted);
     }
-    .project-meta {
+    /* 封面 : 抵消卡片内边距 , 贴着卡片上沿 , 固定 16:9 */
+    .project-cover {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 9;
+        margin: -1.25rem -1.25rem 1rem;
+        overflow: hidden;
+        border-radius: 15px 15px 0 0;
+        background: var(--soft);
+        color: var(--accent);
+        font: 600 2.4rem Consolas, monospace;
+    }
+    /* 绝对定位 : 图片原始比例再高也不会撑开封面区域 */
+    .project-cover img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    /* 标题行 : 标题在左 (过长时换行) , 状态在右且不换行 */
+    .project-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 1.25rem;
-        color: var(--accent);
-        font: 600 1.3rem Consolas, monospace;
+        gap: .75rem;
+        margin-bottom: .5rem;
     }
     .project-status {
+        flex: none;
+        color: var(--accent);
         font: 500 .85rem 'Microsoft YaHei', sans-serif;
     }
     .project-status::before {
