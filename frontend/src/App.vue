@@ -4,6 +4,7 @@
     import { computed, onMounted, ref } from 'vue';
     import { request } from './api/api';
     import Toast from './components/Toast.vue';
+    import MusicPlayer from './components/MusicPlayer.vue';
     import { showToast, toastInfo } from './utils/toastTrigger.ts';
     import { me } from './utils/me.ts';
 
@@ -124,6 +125,8 @@
         <p>© 2026 Seven · Seven's Workspace</p>
         <p>记录项目、学习与生活。</p>
         <p>联系地址：<b>liujiayi200701@163.com</b> </p>
+        <!-- 放在 footer 里是为了继承主题颜色变量 ; 本身固定在右下角 -->
+        <MusicPlayer />
     </footer>
 
 </template>
