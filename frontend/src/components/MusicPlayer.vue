@@ -1,81 +1,19 @@
 <!-- 右下角悬浮音乐播放器 -->
 
 <script setup lang="ts">
-    import { computed , nextTick , ref , useTemplateRef } from 'vue';
-    import { playlist } from '../music/playlist';
-    import { showToast } from '../utils/toastTrigger';
+    import { onMounted , onUnmounted , ref , useTemplateRef } from 'vue';
+    import { useRoute } from 'vue-router';
+    import {
+        bindAudio , changeVolume , currentTime , duration , formatSeconds ,
+        playing , seek , step , toggle , track , volume
+    } from '../music/player';
 
+    const route = useRoute()
+    const expanded = ref<boolean>(false)
     const audio = useTemplateRef<HTMLAudioElement>("audio")
 
-    const expanded = ref<boolean>(false)
-    const index = ref<number>(0)
-    const playing = ref<boolean>(false)
-    const currentTime = ref<number>(0)
-    const duration = ref<number>(0)
-    const volume = ref<number>(0.5)
-
-    const track = computed(() => playlist[index.value]!)
-
-    async function play() {
-        if (!audio.value)
-            return
-
-        audio.value.volume = volume.value
-        try {
-            await audio.value.play()
-        } catch (error) {
-            // 快速切歌时上一次播放会被中断 , 不算失败
-            if (error instanceof DOMException && error.name === "AbortError")
-                return
-
-            console.log(error)
-            showToast("音乐播放失败" , true)
-        }
-    }
-
-    function toggle() {
-        if (playing.value)
-            audio.value?.pause()
-        else
-            play()
-    }
-
-    // 上一首 (-1) / 下一首 (1) , 首尾循环
-    async function step(d : number , autoplay : boolean = playing.value) {
-        const next = (index.value + d + playlist.length) % playlist.length
-
-        if (next === index.value) {
-            // 歌单只有一首时 , 从头开始
-            if (audio.value)
-                audio.value.currentTime = 0
-        } else {
-            index.value = next
-            currentTime.value = 0
-            duration.value = 0
-        }
-
-        await nextTick()    // 等 <audio> 的 src 更新
-        if (autoplay)
-            play()
-    }
-
-    function seek(event : Event) {
-        const value = Number((event.target as HTMLInputElement).value)
-        if (audio.value)
-            audio.value.currentTime = value
-        currentTime.value = value
-    }
-
-    function changeVolume(event : Event) {
-        volume.value = Number((event.target as HTMLInputElement).value)
-        if (audio.value)
-            audio.value.volume = volume.value
-    }
-
-    function formatSeconds(seconds : number) {
-        const total = Math.floor(seconds)
-        return `${Math.floor(total / 60)}:${String(total % 60).padStart(2 , "0")}`
-    }
+    onMounted(() => bindAudio(audio.value))
+    onUnmounted(() => bindAudio(null))
 </script>
 
 <template>
@@ -92,57 +30,60 @@
             @ended="step(1 , true)"
         ></audio>
 
-        <div class="panel" v-if="expanded">
-            <div class="info">
-                <img class="cover" :src="track.cover" alt="专辑封面">
-                <div class="text">
-                    <p class="title">{{ track.title }}</p>
-                    <p class="artist">{{ track.artist }}</p>
+        <!-- 首页有自己的音乐卡片 , 这里不再重复显示 -->
+        <template v-if="route.path !== '/'">
+            <div class="panel" v-if="expanded">
+                <div class="info">
+                    <img class="cover" :src="track.cover" alt="专辑封面">
+                    <div class="text">
+                        <p class="title">{{ track.title }}</p>
+                        <p class="artist">{{ track.artist }}</p>
+                    </div>
+                    <button class="icon collapse" type="button" aria-label="收起播放器" @click="expanded = false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="m6 9 6 6 6-6"/></svg>
+                    </button>
                 </div>
-                <button class="icon collapse" type="button" aria-label="收起播放器" @click="expanded = false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="m6 9 6 6 6-6"/></svg>
-                </button>
+
+                <div class="progress">
+                    <span>{{ formatSeconds(currentTime) }}</span>
+                    <input
+                        type="range"
+                        aria-label="播放进度"
+                        min="0"
+                        step="1"
+                        :max="duration || 0"
+                        :value="currentTime"
+                        :disabled="!duration"
+                        @input="seek"
+                    >
+                    <span>{{ duration ? formatSeconds(duration) : "--:--" }}</span>
+                </div>
+
+                <div class="controls">
+                    <button class="icon" type="button" aria-label="上一首" @click="step(-1)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg>
+                    </button>
+                    <button class="icon main" type="button" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path v-if="playing" d="M7 5h4v14H7zm6 0h4v14h-4z"/>
+                            <path v-else d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                    <button class="icon" type="button" aria-label="下一首" @click="step(1)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5l9.500 7L5 19z"/></svg>
+                    </button>
+                </div>
+
+                <label class="volume">
+                    <span>音量</span>
+                    <input type="range" min="0" max="1" step="0.05" :value="volume" @input="changeVolume">
+                </label>
             </div>
 
-            <div class="progress">
-                <span>{{ formatSeconds(currentTime) }}</span>
-                <input
-                    type="range"
-                    aria-label="播放进度"
-                    min="0"
-                    step="1"
-                    :max="duration || 0"
-                    :value="currentTime"
-                    :disabled="!duration"
-                    @input="seek"
-                >
-                <span>{{ duration ? formatSeconds(duration) : "--:--" }}</span>
-            </div>
-
-            <div class="controls">
-                <button class="icon" type="button" aria-label="上一首" @click="step(-1)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg>
-                </button>
-                <button class="icon main" type="button" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path v-if="playing" d="M7 5h4v14H7zm6 0h4v14h-4z"/>
-                        <path v-else d="M8 5v14l11-7z"/>
-                    </svg>
-                </button>
-                <button class="icon" type="button" aria-label="下一首" @click="step(1)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5l9.500 7L5 19z"/></svg>
-                </button>
-            </div>
-
-            <label class="volume">
-                <span>音量</span>
-                <input type="range" min="0" max="1" step="0.05" :value="volume" @input="changeVolume">
-            </label>
-        </div>
-
-        <button class="disc" type="button" v-else aria-label="打开音乐播放器" @click="expanded = true">
-            <img :src="track.cover" :class="{ spinning: playing }" alt="">
-        </button>
+            <button class="disc" type="button" v-else aria-label="打开音乐播放器" @click="expanded = true">
+                <img :src="track.cover" :class="{ spinning: playing }" alt="">
+            </button>
+        </template>
     </div>
 </template>
 

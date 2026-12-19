@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import { RouterLink } from 'vue-router';
     import WaveSurface from '../components/WaveSurface.vue';
+    import MusicCard from '../components/MusicCard.vue';
     import { onMounted , ref } from 'vue';
     import { type PublicProject } from '../types/project.ts';
     import { type PublicNote } from '../types/note.ts';
@@ -80,6 +81,7 @@
         </RouterLink>
     </nav>
 
+    <MusicCard />
 
     <div class="recent">
         <p class="recent-title">最近更新</p>
