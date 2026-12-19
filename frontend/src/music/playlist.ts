@@ -14,5 +14,17 @@ export const playlist : Track[] = [
         artist : "春風まゆき",
         src : "/music/futatsu-no-kage.mp3",
         cover : "/music/futatsu-no-kage.jpg"
+    },
+    {
+        title : "恋ひ恋う縁 (Piano Version)",
+        artist : "Famishin",
+        src : "/music/koi-kou-enishi-piano.mp3",
+        cover : "/music/koi-kou-enishi-piano.jpg"
+    },
+    {
+        title : "春日影 (MyGO!!!!! ver.)",
+        artist : "MyGO!!!!!",
+        src : "/music/haruhikage.mp3",
+        cover : "/music/haruhikage.jpg"
     }
 ]
